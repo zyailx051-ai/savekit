@@ -1,4 +1,8 @@
 {
   "functions": { "api/index.js": { "maxDuration": 300 } },
-  "rewrites": [{ "source": "/api/:route", "destination": "/api?route=:route" }]
+  "rewrites": [
+    { "source": "/api/:route", "destination": "/api?route=:route" },
+    { "source": "/ff/:f", "destination": "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/:f" },
+    { "source": "/core/:f", "destination": "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd/:f" }
+  ]
 }
