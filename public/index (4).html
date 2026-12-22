@@ -1,0 +1,91 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>SaveKit</title>
+<style>
+:root{--bg:#10141f;--card:#1a2030;--text:#eef1f8;--mute:#9aa4bb;--a:#5eead4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:480px;margin:auto;padding:24px 16px}h1{margin:0}p,footer{color:var(--mute)}footer{font-size:13px;margin-top:32px}
+input,button,.dl{font:inherit;border-radius:12px;border:1px solid #333c55;min-height:48px;padding:10px 14px}
+input{width:100%;background:var(--card);color:var(--text)}.row{display:flex;gap:8px;margin-top:8px}
+button,.dl{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--card);color:var(--text);text-decoration:none;cursor:pointer}
+#go{background:var(--a);color:#06211d;flex:1;font-weight:600}button:disabled{opacity:.5}svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2}
+.dl{margin-top:8px;justify-content:flex-start}.dl:first-of-type{border-color:var(--a)}[hidden]{display:none!important}
+img{width:100%;max-height:320px;object-fit:contain;border-radius:12px;margin-top:16px}
+#load{height:180px;margin-top:16px;border-radius:12px;background:var(--card);animation:p 1s infinite alternate}@keyframes p{to{opacity:.4}}
+#out{animation:in .25s}@keyframes in{from{opacity:0;transform:translateY(8px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--card)}nav button{flex:1;border:0;flex-direction:column;gap:2px;font-size:13px}nav [aria-selected=true]{color:var(--a)}
+main{padding-bottom:100px!important}section{animation:in .25s}video{width:100%;max-height:360px;border-radius:12px;margin-top:12px}.m{margin-top:8px;width:100%;flex-direction:column;gap:0}.m small{color:var(--mute)}progress{width:100%;accent-color:var(--a)}
+header{display:flex;gap:12px;align-items:center}header p{margin:0}.logo{width:52px;height:52px;stroke:none}h1{font-size:34px;letter-spacing:-1px;background:linear-gradient(90deg,#5eead4,#93c5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav{position:sticky!important;top:0;bottom:auto!important;z-index:2;margin:16px 0;border-radius:16px;padding:6px!important}nav button{padding:8px 2px}nav [aria-selected=true]{background:#24405a}main{padding-bottom:32px!important}
+.box{border:1px solid #333c55;border-radius:16px;padding:0 16px 8px;margin-top:20px}summary{cursor:pointer;padding:8px 0}.go{background:var(--a);color:#06211d;flex:1;font-weight:600}#br .row>*{flex:1;margin:0;justify-content:center}body{background:radial-gradient(600px 300px at 50% 0,#17324a,transparent) no-repeat var(--bg)}
+</style>
+<main><header><svg class='logo' viewBox='0 0 48 48'><rect width='48' height='48' rx='14' fill='#5eead4'/><path d='M24 11v18m-8-8 8 8 8-8M14 37h20' fill='none' stroke='#06211d' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/></svg><div><h1>SaveKit</h1><p>Unduh, buka link, siapkan video.</p></div></header>
+<p>SaveKit adalah kotak alat untuk kreator: mengunduh video dan foto, membuka tujuan asli shortlink, dan menyiapkan video sebelum diunggah ke TikTok. Tanpa daftar akun.</p>
+<nav><button data-t="t1" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg>Downloader</button><button data-t="t3" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1m2 4a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>Bypass Link</button><button data-t="t2" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM10 9l5 3-5 3z"/></svg>Bypass HD</button></nav><section id="t1"><h2>Downloader</h2><p>Tempel link video atau foto, lalu pilih format.</p>
+<form id="f"><input id="url" type="url" required placeholder="https://" aria-label="Link"><p id="plat" hidden></p>
+<div class="row"><button type="button" id="paste"><svg viewBox="0 0 24 24"><path d="M9 4h6v3H9zM9 5H5v16h14V5h-4"/></svg>Tempel</button>
+<button id="go"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Cek link</button></div></form>
+<p id="msg" role="alert"></p><div id="load" hidden></div><div id="out"></div>
+</section>
+<section id="t3" hidden><h2>Bypass Link</h2><p>Tempel shortlink untuk melihat tujuan aslinya.</p>
+<form id="bf"><input id="bu" type="url" required placeholder="https://sfl.gl/..." aria-label="Shortlink"><div class="row"><button class="go">Buka tujuan asli</button></div></form>
+<p id="bm" role="alert"></p><div id="br" hidden><p id="bt"></p><div class="row"><button id="copy">Salin</button><a class="dl" id="open" target="_blank" rel="noopener noreferrer">Buka</a></div></div>
+<div class="box"><h3>Domain didukung</h3><p>Pengalihan biasa: bit.ly, tinyurl.com, is.gd, v.gd, t.co, rb.gy.<br>Lewat mesin terpisah: sfl.gl, bicolink.com (bisa gagal jika ada captcha atau diblokir).</p></div></section>
+<section id="t2" hidden><h2>Bypass HD</h2><p>Video diproses di HP kamu dan tidak diunggah.</p>
+<input id="file" type="file" accept="video/*" aria-label="Pilih video"><div id="stage"><video id="pv" controls playsinline hidden></video></div><p id="info"></p>
+<div id="modes" hidden><button class="m" data-m="1">Ultra / Max Original<small>Kualitas asli dipertahankan. Cocok untuk video yang sudah jernih.</small></button>
+<button class="m" data-m="2">Smooth 60 FPS<small>Gerakan distabilkan ke 60 fps dengan kompresi minimal. Cocok untuk game, dance, dan edit cepat.</small></button><p>Video 30 fps tidak otomatis jadi lebih halus: frame hanya digandakan.</p></div>
+<progress id="bar" max="1" hidden></progress><button id="stop" class="m" hidden>Batal</button><button id="save" class="m" hidden>Download</button>
+<p>Bisa upload lewat aplikasi TikTok atau tiktok.com. Disarankan lewat tiktok.com agar kualitas lebih terjaga, dan aktifkan opsi upload HD jika ada. TikTok tetap bisa mengompres ulang video.</p>
+<a class="dl" href="https://www.tiktok.com/upload" target="_blank" rel="noopener">Buka TikTok Web</a></section>
+<div class="box"><h3>Cara pakai</h3><p><b>Downloader:</b> salin link, tempel, pilih format.<br><b>Bypass Link:</b> tempel shortlink, lalu salin atau buka hasilnya.<br><b>Bypass HD:</b> pilih video, pilih mode, lalu Download.</p></div>
+<div class="box"><h3>Pertanyaan umum</h3><details><summary>Apakah video saya diunggah?</summary><p>Untuk Bypass HD tidak. Video diproses di browser.</p></details><details><summary>Apakah TikTok tidak akan mengompres?</summary><p>Tetap bisa. Tidak ada cara yang menjamin 100% anti-kompres.</p></details><details><summary>Kenapa link saya gagal?</summary><p>Konten bisa privat, sudah dihapus, atau domainnya belum didukung. Baca pesan errornya.</p></details></div>
+<footer>Unduh hanya konten milikmu atau yang sudah diizinkan.</footer></main>
+
+<script src="/ff/ffmpeg.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const icon='<svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg>';
+function detect(){const m=$('url').value.match(/(tiktok|instagram|facebook|fb\.watch|youtube|youtu\.be|twitter|x\.com)/i);$('plat').hidden=!m;if(m)$('plat').textContent='Platform: '+({'fb.watch':'Facebook','youtu.be':'YouTube','x.com':'X'}[m[1].toLowerCase()]||m[1])}
+$('url').oninput=detect;
+$('paste').onclick=async()=>{try{$('url').value=(await navigator.clipboard.readText()).trim();detect()}catch{$('msg').textContent='Browser menolak akses clipboard. Tekan lama kolom link, lalu pilih Tempel.'}};
+function el(tag,text){const e=document.createElement(tag);if(text)e.textContent=text;return e}
+$('f').onsubmit=async e=>{e.preventDefault();$('msg').textContent='';$('out').replaceChildren();$('load').hidden=false;$('go').disabled=true;
+try{const r=await fetch('/api/info?url='+encodeURIComponent($('url').value.trim())),j=await r.json();if(!r.ok)throw Error(j.error);
+if(!j.items.length)throw Error('Tidak ada file yang tersedia.');
+const o=$('out');if(j.thumb){const i=el('img');i.src=j.thumb;i.alt='';o.append(i)}
+if(j.title)o.append(el('h3',j.title));if(j.author)o.append(el('p',j.author));
+for(const it of j.items){const a=el('a');a.className='dl';a.href=it.href;a.download='';a.innerHTML=icon;a.append(it.label);o.append(a);
+if(it.hd){a.hidden=true;const v=el('video');v.preload='metadata';v.onloadedmetadata=()=>{a.hidden=Math.min(v.videoWidth,v.videoHeight)<720;v.removeAttribute('src');v.load()};v.src=it.href}}
+}catch(x){$('msg').textContent=x.message}finally{$('load').hidden=true;$('go').disabled=false}};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>document.querySelectorAll('nav button').forEach(x=>{x.setAttribute('aria-selected',x===b);$(x.dataset.t).hidden=x!==b}));
+let ff,src,meta,out,logs=[],cancelled,url;
+const say=t=>$('info').textContent=t, mb=n=>(n/1048576).toFixed(1)+' MB';
+const fail='Gagal. Kemungkinan memori HP tidak cukup atau format tidak didukung. Tutup aplikasi lain atau pakai video lebih pendek.';
+async function engine(){if(ff?.loaded)return;if(!window.FFmpegWASM)throw Error('Mesin video gagal dimuat. Cek koneksi lalu muat ulang.');
+ff=new FFmpegWASM.FFmpeg();ff.on('log',({message})=>{logs.push(message);if(logs.length>300)logs.shift()});ff.on('progress',({progress})=>$('bar').value=Math.max(0,Math.min(1,progress)));
+await ff.load({coreURL:location.origin+'/core/ffmpeg-core.js',wasmURL:location.origin+'/core/ffmpeg-core.wasm'})}
+function busy(on){$('file').disabled=on;$('modes').hidden=on||!meta;$('stop').hidden=!on}
+function show(file){if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(file);$('pv').src=url;$('pv').hidden=false}
+$('file').onchange=async()=>{const f=$('file').files[0];meta=null;out=null;$('save').hidden=true;$('modes').hidden=true;if(!f)return;
+if(f.size>200*1048576){$('pv').hidden=true;return say('Ukuran melebihi 200 MB.')}
+src=f;show(f);busy(true);cancelled=false;say('Membaca video (pertama kali mengunduh mesin sekitar 31 MB)...');
+try{await engine();await ff.writeFile('in',new Uint8Array(await f.arrayBuffer()));logs=[];await ff.exec(['-i','in']);
+const v=logs.find(l=>/Video:/.test(l))||'',a=logs.find(l=>/Audio:/.test(l));if(!v)throw Error(fail);
+const size=v.match(/, (\d{2,5}x\d{2,5})/),fps=v.match(/([\d.]+) fps/);
+meta={copy:/Video: h264/.test(v)&&/yuv420p/.test(v)&&(!a||/Audio: aac/.test(a))};
+say([size?.[1],fps?fps[1]+' fps':'fps tidak terbaca',mb(f.size)].join(', '))}
+catch(e){if(!cancelled)say(e.message||fail)}busy(false)};
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=async()=>{busy(true);cancelled=false;out=null;$('save').hidden=true;$('bar').hidden=false;$('bar').value=0;say('Memproses, jangan tutup halaman...');
+const smooth=b.dataset.m==='2',even='scale=trunc(iw/2)*2:trunc(ih/2)*2';
+const enc=['-c:v','libx264','-preset','veryfast','-crf',smooth?'18':'17','-vf',(smooth?'fps=60,':'')+even,'-pix_fmt','yuv420p','-c:a','aac','-b:a','192k'];
+try{await engine();await ff.writeFile('in',new Uint8Array(await src.arrayBuffer()));
+if(await ff.exec(['-i','in',...(!smooth&&meta.copy?['-c','copy']:enc),'-movflags','+faststart','-y','out.mp4']))throw Error(fail);
+const d=await ff.readFile('out.mp4');await ff.deleteFile('out.mp4');out=new File([d],'savekit.mp4',{type:'video/mp4'});show(out);say('\u2713 Selesai, '+mb(out.size));$('save').hidden=false}
+catch(e){if(!cancelled){say(fail);ff?.terminate()}}$('bar').hidden=true;busy(false)});
+$('stop').onclick=()=>{cancelled=true;ff?.terminate();$('bar').hidden=true;meta=null;$('file').value='';busy(false);say('Dibatalkan. Pilih video lagi.')};
+$('save').onclick=async()=>{if(navigator.canShare?.({files:[out]})){try{return await navigator.share({files:[out]})}catch(e){if(e.name==='AbortError')return}}
+const a=el('a');a.href=url;a.download=out.name;a.click()};
+$('bf').onsubmit=async e=>{e.preventDefault();const b=$('bf').querySelector('.go');b.disabled=true;$('br').hidden=true;$('bm').textContent='Memproses, sfl.gl bisa butuh puluhan detik...';
+try{const r=await fetch('/api/bypass?url='+encodeURIComponent($('bu').value.trim())),j=await r.json();if(!r.ok)throw Error(j.error);$('bt').textContent=j.result;$('open').href=j.result;$('br').hidden=false;$('bm').textContent='\u2713 Tujuan ditemukan'}
+catch(x){$('bm').textContent=x.message}b.disabled=false};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('bt').textContent);$('bm').textContent='Tersalin'}catch{$('bm').textContent='Tekan lama link untuk menyalin.'}};
+</script></html>
