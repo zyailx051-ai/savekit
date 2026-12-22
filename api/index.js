@@ -69,6 +69,30 @@ async function other(url) {
   } else throw new Error('Jenis respons cobalt belum didukung: ' + j.status);
   return { title: j.filename, items };
 }
+const SHORT = ['bit.ly','tinyurl.com','is.gd','v.gd','t.co','rb.gy'];
+const GATE = ['sfl.gl','bicolink.com'];
+async function bypass(s) {
+  let u = checkUrl(s);
+  const host = () => u.hostname.replace(/^www\./, '');
+  if (GATE.includes(host())) {
+    const api = process.env.BYPASS_API_URL;
+    if (!api) throw new Error('Mesin sfl.gl belum dipasang (BYPASS_API_URL kosong)');
+    const r = await fetch(api + '?url=' + encodeURIComponent(u.href), { signal: AbortSignal.timeout(90000) });
+    const j = await r.json().catch(() => ({}));
+    if (j.status !== true || !j.data?.bypassed_url) throw new Error('Gagal: ' + (j.error || 'mesin membalas HTTP ' + r.status));
+    const out = checkUrl(j.data.bypassed_url);
+    if (GATE.includes(out.hostname.replace(/^www\./, ''))) throw new Error('Mesin tidak menemukan link tujuan');
+    return { result: out.href };
+  }
+  if (!SHORT.includes(host())) throw new Error('Domain ini belum didukung');
+  for (let i = 0; i < 5 && SHORT.includes(host()); i++) {
+    const r = await get(u.href); r.resume();
+    if (r.statusCode < 300 || r.statusCode > 399 || !r.headers.location) throw new Error('Shortlink tidak memberi tujuan (HTTP ' + r.statusCode + ')');
+    u = checkUrl(new URL(r.headers.location, u).href);
+  }
+  if (SHORT.includes(host())) throw new Error('Terlalu banyak pengalihan');
+  return { result: u.href };
+}
 const hits = new Map(); setInterval(() => hits.clear(), 60000).unref();
 const send = (res, code, o) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)); };
 
@@ -84,6 +108,7 @@ module.exports = async (req, res) => {
       const t = checkUrl(u.searchParams.get('url'));
       return send(res, 200, await (/(^|\.)tiktok\.com$/.test(t.hostname) ? tiktok : other)(t.href));
     }
+    if (path === '/api/bypass') return send(res, 200, await bypass(u.searchParams.get('url')));
     if (file) {
       const d = u.searchParams.get('d') || '';
       if (mac(d) !== u.searchParams.get('s')) return send(res, 403, { error: 'Link tidak sah' });
