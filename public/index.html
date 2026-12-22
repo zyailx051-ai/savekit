@@ -1,1 +1,36 @@
-
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>SaveKit</title>
+<style>
+:root{--bg:#10141f;--card:#1a2030;--text:#eef1f8;--mute:#9aa4bb;--a:#5eead4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:480px;margin:auto;padding:24px 16px}h1{margin:0}p,footer{color:var(--mute)}footer{font-size:13px;margin-top:32px}
+input,button,.dl{font:inherit;border-radius:12px;border:1px solid #333c55;min-height:48px;padding:10px 14px}
+input{width:100%;background:var(--card);color:var(--text)}.row{display:flex;gap:8px;margin-top:8px}
+button,.dl{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--card);color:var(--text);text-decoration:none;cursor:pointer}
+#go{background:var(--a);color:#06211d;flex:1;font-weight:600}button:disabled{opacity:.5}svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2}
+.dl{margin-top:8px;justify-content:flex-start}.dl:first-of-type{border-color:var(--a)}[hidden]{display:none!important}
+img{width:100%;max-height:320px;object-fit:contain;border-radius:12px;margin-top:16px}
+#load{height:180px;margin-top:16px;border-radius:12px;background:var(--card);animation:p 1s infinite alternate}@keyframes p{to{opacity:.4}}
+#out{animation:in .25s}@keyframes in{from{opacity:0;transform:translateY(8px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<main><h1>SaveKit</h1><p>Tempel link video atau foto, lalu pilih format.</p>
+<form id="f"><input id="url" type="url" required placeholder="https://" aria-label="Link"><p id="plat" hidden></p>
+<div class="row"><button type="button" id="paste"><svg viewBox="0 0 24 24"><path d="M9 4h6v3H9zM9 5H5v16h14V5h-4"/></svg>Tempel</button>
+<button id="go"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Cek link</button></div></form>
+<p id="msg" role="alert"></p><div id="load" hidden></div><div id="out"></div>
+<footer>Unduh hanya konten milikmu atau yang sudah diizinkan.</footer></main>
+<script>
+const $=id=>document.getElementById(id);
+const icon='<svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg>';
+function detect(){const m=$('url').value.match(/(tiktok|instagram|facebook|fb\.watch|youtube|youtu\.be|twitter|x\.com)/i);$('plat').hidden=!m;if(m)$('plat').textContent='Platform: '+({'fb.watch':'Facebook','youtu.be':'YouTube','x.com':'X'}[m[1].toLowerCase()]||m[1])}
+$('url').oninput=detect;
+$('paste').onclick=async()=>{try{$('url').value=(await navigator.clipboard.readText()).trim();detect()}catch{$('msg').textContent='Browser menolak akses clipboard. Tekan lama kolom link, lalu pilih Tempel.'}};
+function el(tag,text){const e=document.createElement(tag);if(text)e.textContent=text;return e}
+$('f').onsubmit=async e=>{e.preventDefault();$('msg').textContent='';$('out').replaceChildren();$('load').hidden=false;$('go').disabled=true;
+try{const r=await fetch('/api/info?url='+encodeURIComponent($('url').value.trim())),j=await r.json();if(!r.ok)throw Error(j.error);
+if(!j.items.length)throw Error('Tidak ada file yang tersedia.');
+const o=$('out');if(j.thumb){const i=el('img');i.src=j.thumb;i.alt='';o.append(i)}
+if(j.title)o.append(el('h3',j.title));if(j.author)o.append(el('p',j.author));
+for(const it of j.items){const a=el('a');a.className='dl';a.href=it.href;a.download='';a.innerHTML=icon;a.append(it.label);o.append(a);
+if(it.hd){a.hidden=true;const v=el('video');v.preload='metadata';v.onloadedmetadata=()=>{a.hidden=Math.min(v.videoWidth,v.videoHeight)<720;v.removeAttribute('src');v.load()};v.src=it.href}}
+}catch(x){$('msg').textContent=x.message}finally{$('load').hidden=true;$('go').disabled=false}};
+</script></html>
