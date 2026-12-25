@@ -32,21 +32,39 @@ function link(url, name) {
   const d = Buffer.from(JSON.stringify([url, name.replace(/[^\w.\- ]/g, '_').slice(-100), Date.now() + 36e5])).toString('base64url');
   return `/api/file?d=${d}&s=${mac(d)}`;
 }
+async function musicaldown(url) {
+  const { Downloader } = require('@tobyg74/tiktok-api-dl');
+  const j = await Promise.race([Downloader(url, { version: 'v3' }), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 20000).unref())]);
+  const d = j?.result;
+  if (j?.status !== 'success' || !d) throw new Error(j?.message || 'gagal');
+  const items = [], id = Date.now();
+  const add = (label, x, ext, extra) => typeof x === 'string' && x.startsWith('http') && items.push({ label, href: link(x, `tiktok-${id}-${items.length}.${ext}`), ...extra });
+  if (d.images?.length) d.images.forEach((x, i) => add('Foto ' + (i + 1), x, 'jpg', { photo: true }));
+  else {
+    add('Video Tanpa Watermark', d.videoSD || d.videoHD, 'mp4');
+    if (d.videoSD && d.videoHD !== d.videoSD) add('Video HD', d.videoHD, 'mp4', { hd: true });
+    add('Video Dengan Watermark', d.videoWatermark, 'mp4');
+  }
+  if (!items.length) throw new Error('tidak ada media');
+  add('Download MP3', d.music?.playUrl?.[0] || d.music, 'mp3');
+  return { title: d.desc, author: d.author?.nickname, source: 'MusicalDown', items };
+}
 async function tiktok(url) {
+  try { return await musicaldown(url); } catch (e) { console.error('MusicalDown:', e.message); }
   const r = await fetch('https://www.tikwm.com/api/?hd=1&url=' + encodeURIComponent(url), { signal: AbortSignal.timeout(20000) });
   if (!r.ok) throw new Error('TikWM menolak permintaan (HTTP ' + r.status + ')');
   const j = await r.json();
   if (j.code !== 0 || !j.data) throw new Error('TikWM: ' + (j.msg || 'video tidak ditemukan'));
   const d = j.data, items = [], abs = x => new URL(x, 'https://www.tikwm.com').href;
   const add = (label, x, ext, extra) => x && items.push({ label, href: link(abs(x), `tiktok-${d.id}-${items.length}.${ext}`), ...extra });
-  if (d.images?.length) d.images.forEach((x, i) => add('Foto ' + (i + 1), x, 'jpg'));
+  if (d.images?.length) d.images.forEach((x, i) => add('Foto ' + (i + 1), x, 'jpg', { photo: true }));
   else {
     add('Video Tanpa Watermark', d.play, 'mp4');
     if (d.hdplay && d.hd_size > d.size) add('Video HD', d.hdplay, 'mp4', { hd: true });
     add('Video Dengan Watermark', d.wmplay, 'mp4');
   }
-  add('MP3', d.music, 'mp3');
-  return { title: d.title, author: d.author?.nickname, thumb: d.cover && link(abs(d.cover), 'cover.jpg'), items };
+  add('Download MP3', d.music, 'mp3');
+  return { source: 'TikWM', title: d.title, author: d.author?.nickname, thumb: d.cover && link(abs(d.cover), 'cover.jpg'), items };
 }
 async function ask(url, mode) {
   const r = await fetch(COBALT_API_URL, { method: 'POST', signal: AbortSignal.timeout(30000),
@@ -79,8 +97,9 @@ async function bypass(s) {
     if (!api) throw new Error('Mesin sfl.gl belum dipasang (BYPASS_API_URL kosong)');
     const r = await fetch(api + '?url=' + encodeURIComponent(u.href), { signal: AbortSignal.timeout(90000) });
     const j = await r.json().catch(() => ({}));
-    if (j.status !== true || !j.data?.bypassed_url) throw new Error('Gagal: ' + (j.error || 'mesin membalas HTTP ' + r.status));
-    const out = checkUrl(j.data.bypassed_url);
+    const found = j.data?.bypassed_url || j.destination || j.url;
+    if (j.status === false || j.success === false || !found) throw new Error('Gagal: ' + (j.error || 'mesin membalas HTTP ' + r.status));
+    const out = checkUrl(found);
     if (GATE.includes(out.hostname.replace(/^www\./, ''))) throw new Error('Mesin tidak menemukan link tujuan');
     return { result: out.href };
   }
