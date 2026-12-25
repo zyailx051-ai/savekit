@@ -51,6 +51,7 @@ canvas{width:auto!important;max-width:100%;max-height:52vh;display:block;margin:
 .bar2{display:flex;gap:6px}.bar2 button{flex:1;min-height:36px;padding:2px;font-size:12px}#val{display:block;margin:6px 0;color:var(--a);white-space:pre;font-size:13px}
 #track,#ruler{height:130px;display:flex;align-items:center;justify-content:center;padding:10px;border:1px solid var(--line);border-radius:12px;color:var(--mute);font-size:12px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}#ruler{background:repeating-linear-gradient(90deg,var(--line) 0 2px,transparent 2px 10px);color:var(--text)}
 canvas{max-height:46vh}
+#t2.locked>:not(h2):not(#gate){display:none!important}#t2:not(.locked) #gate{display:none}
 </style>
 <main><header><svg class='logo' viewBox='0 0 48 48'><rect width='48' height='48' rx='14' fill='#ff8fd0'/><path d='M24 11v18m-8-8 8 8 8-8M14 37h20' fill='none' stroke='#2b0f33' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/></svg><div><h1>SaveKit</h1><p>Unduh, buka link, siapkan video.</p></div><button type="button" id="setbtn" aria-label="Pengaturan tampilan" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M14 4v6M6 14v6"/></svg></button></header>
 <div id="set" class="box" hidden><h3>Warna tombol</h3><div class="sw" id="cols"></div><h3>Latar belakang</h3><div class="sw" id="bgs"></div></div>
@@ -74,7 +75,7 @@ canvas{max-height:46vh}
 <label>Font<select id="fn"><option value="ffgff">FF sekarang (GFF Latin Medium)</option><option value="ffold">FF old (Teuton Normal)</option></select></label><p id="fm" role="status"></p>
 <h3>Warna nick</h3><input type="hidden" id="co" value="#e6e6e6"><div class="row3" id="warna"><button data-c="#e6e6e6" aria-pressed="true">Putih</button><button data-c="#f9bd45" aria-pressed="false" style="color:#f9bd45">Emas</button></div><button id="mk" class="m go">Bikin</button></div>
 <div id="rv" hidden><button class="m" id="bk">&#8592; Kembali edit</button><img id="res" alt="Hasil nick"><button id="dl4" class="m go">Download</button></div></section>
-<section id="t2" hidden><h2>Bypass HD</h2><div class="chips"><span>Di HP kamu</span><span>Tanpa upload</span><span>60 FPS</span></div><p>Video diproses di HP kamu dan tidak diunggah.</p>
+<section id="t2" class="locked" hidden><h2>Bypass HD</h2><div id="gate" class="box"><h3>Fitur terkunci</h3><p>Ambil key di Telegram, lalu masukkan di sini.</p><a class="dl" id="tg" target="_blank" rel="noopener" hidden>Ambil key di Telegram</a><div class="row"><input id="key" placeholder="Masukkan key" autocomplete="off"></div><button id="unlock" class="m go">Buka fitur</button><p id="km" role="alert"></p></div><div class="chips"><span>Di HP kamu</span><span>Tanpa upload</span><span>60 FPS</span></div><p>Video diproses di HP kamu dan tidak diunggah.</p>
 <input id="file" type="file" accept="video/*" hidden><div id="stage"><video id="pv" controls playsinline hidden></video></div><p id="info"></p><button id="change" class="m" hidden>Ganti video</button>
 <div id="modes"><button class="m" data-m="1" aria-pressed="true">Ultra / Max Original<em>Kualitas asli</em><small>Kualitas asli dipertahankan. Cocok untuk video yang sudah jernih.</small></button>
 <button class="m" data-m="2" aria-pressed="false">Smooth 60 FPS<em>60 fps</em><small>Gerakan distabilkan ke 60 fps dengan kompresi minimal. Cocok untuk game, dance, dan edit cepat.</small></button><button id="run">Pilih video &amp; proses</button></div><div class="box"><h3>Sebelum mulai</h3><ul><li>Maksimal 200 MB. Video pendek lebih aman untuk memori HP.</li><li>Video diproses di HP, tidak diunggah.</li><li>Video 30 fps tidak otomatis jadi lebih halus: frame hanya digandakan.</li><li>Jangan tutup halaman saat memproses.</li></ul></div><p id="pct"></p>
@@ -177,4 +178,10 @@ $('bk').onclick=()=>history.back();
 addEventListener('popstate',()=>{document.body.classList.remove('res2');$('rv').hidden=true});
 $('mk').onclick=()=>{if(!bg||!($('n1').value||$('n2').value))return $('fm').textContent='Pilih mentahan dan isi nick dulu.';draw();cv.toBlob(b=>{blob=b;$('res').src=URL.createObjectURL(b);$('rv').hidden=false;history.pushState({r:2},'');document.body.classList.add('res2');scrollTo(0,0)},'image/jpeg',.95)};
 $('dl4').onclick=async()=>{const f=new File([blob],'nick-ff.jpg',{type:'image/jpeg'});if(navigator.canShare?.({files:[f]})){try{return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return}}const a=el('a');a.href=$('res').src;a.download=f.name;a.click()};
+async function unlock(k,manual){try{const r=await fetch('/api/key?k='+encodeURIComponent(k)),j=await r.json();if(!r.ok)throw Error(j.error);
+if(/^https:/.test(j.link)){$('tg').href=j.link;$('tg').hidden=false}
+$('t2').classList.toggle('locked',!j.ok);if(j.ok){try{localStorage.setItem('hdkey',k)}catch{}}else if(manual||k)$('km').textContent='Key salah atau sudah kedaluwarsa. Ambil yang baru.'}
+catch(e){$('km').textContent=e.message}}
+$('unlock').onclick=()=>unlock($('key').value.trim(),true);
+let saved='';try{saved=localStorage.getItem('hdkey')||''}catch{}unlock(saved);
 </script></html>
