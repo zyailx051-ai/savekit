@@ -112,6 +112,11 @@ async function bypass(s) {
   if (SHORT.includes(host())) throw new Error('Terlalu banyak pengalihan');
   return { result: u.href };
 }
+const newKey = () => { const d = (Date.now() + 864e5).toString(36) + '-' + crypto.randomBytes(5).toString('hex'); return d + '-' + mac('key' + d).replace(/[-_]/g, 'x').slice(0, 12); };
+function validKey(k) {
+  const [exp, rnd, sig] = k.split('-');
+  return !!sig && sig === mac('key' + exp + '-' + rnd).replace(/[-_]/g, 'x').slice(0, 12) && Date.now() < parseInt(exp, 36);
+}
 const hits = new Map(); setInterval(() => hits.clear(), 60000).unref();
 const send = (res, code, o) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)); };
 
@@ -120,12 +125,27 @@ module.exports = async (req, res) => {
     if (!SECRET) throw new Error('SIGN_SECRET belum diisi di Vercel');
     const u = new URL(req.url, 'http://x');
     const path = u.searchParams.has('route') ? '/api/' + u.searchParams.get('route') : u.pathname;
+    // Webhook bot Telegram: balasan dikirim langsung di respons, token bot tidak disimpan di sini
+    if (path === '/api/tg') {
+      const want = process.env.TG_SECRET;
+      if (!want || req.headers['x-telegram-bot-api-secret-token'] !== want) return send(res, 403, {});
+      let up = req.body;
+      if (!up) { let raw = ''; for await (const c of req) { raw += c; if (raw.length > 1e5) break; } up = JSON.parse(raw); }
+      const m = up.message;
+      if (!m?.text || m.chat.type !== 'private') return send(res, 200, {});
+      const text = /^\/(start|key)/.test(m.text) ? 'Key Bypass HD kamu (berlaku 24 jam):\n\n' + newKey() : 'Kirim /key untuk mengambil key.';
+      return send(res, 200, { method: 'sendMessage', chat_id: m.chat.id, text });
+    }
     const ip = (TRUST_PROXY && req.headers['x-forwarded-for']?.split(',').pop().trim()) || req.socket.remoteAddress;
     const file = path === '/api/file', key = ip + file, n = (hits.get(key) || 0) + 1; hits.set(key, n);
     if (n > (file ? 120 : 20)) return send(res, 429, { error: 'Terlalu banyak permintaan. Coba lagi 1 menit.' });
     if (path === '/api/info') {
       const t = checkUrl(u.searchParams.get('url'));
       return send(res, 200, await (/(^|\.)tiktok\.com$/.test(t.hostname) ? tiktok : other)(t.href));
+    }
+    if (path === '/api/key') {
+      const keys = (process.env.HD_KEY || '').split(',').map(x => x.trim()).filter(Boolean);
+      return send(res, 200, { ok: (!keys.length && !process.env.TG_SECRET) || keys.includes((u.searchParams.get('k') || '').trim()) || validKey((u.searchParams.get('k') || '').trim()), link: process.env.TG_LINK || '' });
     }
     if (path === '/api/bypass') return send(res, 200, await bypass(u.searchParams.get('url')));
     if (file) {
