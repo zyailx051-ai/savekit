@@ -133,8 +133,10 @@ module.exports = async (req, res) => {
       if (!up) { let raw = ''; for await (const c of req) { raw += c; if (raw.length > 1e5) break; } up = JSON.parse(raw); }
       const m = up.message;
       if (!m?.text || m.chat.type !== 'private') return send(res, 200, {});
-      const text = /^\/(start|key)/.test(m.text) ? 'Key Bypass HD kamu (berlaku 24 jam):\n\n' + newKey() : 'Kirim /key untuk mengambil key.';
-      return send(res, 200, { method: 'sendMessage', chat_id: m.chat.id, text });
+      const text = m.text.startsWith('/key')
+        ? 'Key Bypass HD kamu (berlaku 24 jam). Tap untuk menyalin:\n\n<code>' + newKey() + '</code>'
+        : 'Halo! Ini bot resmi SaveKit.\n\nBot ini membagikan key untuk fitur Bypass HD. Tiap key berbeda dan berlaku 24 jam.\n\nTekan tombol /key di bawah, salin key-nya, lalu tempel di web SaveKit.';
+      return send(res, 200, { method: 'sendMessage', chat_id: m.chat.id, text, parse_mode: 'HTML', reply_markup: { keyboard: [[{ text: '/key' }]], resize_keyboard: true, is_persistent: true } });
     }
     const ip = (TRUST_PROXY && req.headers['x-forwarded-for']?.split(',').pop().trim()) || req.socket.remoteAddress;
     const file = path === '/api/file', key = ip + file, n = (hits.get(key) || 0) + 1; hits.set(key, n);
@@ -145,7 +147,7 @@ module.exports = async (req, res) => {
     }
     if (path === '/api/key') {
       const keys = (process.env.HD_KEY || '').split(',').map(x => x.trim()).filter(Boolean);
-      return send(res, 200, { ok: (!keys.length && !process.env.TG_SECRET) || keys.includes((u.searchParams.get('k') || '').trim()) || validKey((u.searchParams.get('k') || '').trim()), link: process.env.TG_LINK || '' });
+      return send(res, 200, { ok: (!keys.length && !process.env.TG_SECRET) || keys.includes((u.searchParams.get('k') || '').trim()) || validKey((u.searchParams.get('k') || '').trim()), link: process.env.TG_LINK ? process.env.TG_LINK.split('?')[0] + '?start=web' : '' });
     }
     if (path === '/api/bypass') return send(res, 200, await bypass(u.searchParams.get('url')));
     if (file) {
