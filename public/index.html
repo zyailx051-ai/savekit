@@ -42,6 +42,9 @@ nav button{min-height:0;padding:8px 2px!important;align-items:center;text-align:
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{border:1px solid var(--a);border-radius:99px;padding:2px 10px;font-size:12px}section h2{border-left:5px solid var(--a);padding-left:10px}
 .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.row3 button{font-size:12px;padding:6px}canvas{width:100%;margin-top:12px;border-radius:14px;touch-action:none}#nk input,select{width:100%;margin-top:8px;min-height:44px}select{background:var(--card);color:var(--text);border-radius:14px;padding:8px}select option{color:#000}label{display:block;margin-top:8px}
 progress{-webkit-appearance:none;appearance:none;height:22px;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--line)}progress::-webkit-progress-bar{background:transparent}progress::-webkit-progress-value{border-radius:99px;background:radial-gradient(circle,#fff8 3px,transparent 4px) 0 0/22px 22px var(--a);animation:run 1s linear infinite}progress::-moz-progress-bar{background:var(--a)}@keyframes run{to{background-position:44px 0}}
+nav{position:sticky!important;top:env(safe-area-inset-top,0px)!important;bottom:auto!important;left:auto;transform:none;width:auto;max-width:none;margin:14px 0!important}main{padding-bottom:32px!important}
+canvas{width:auto!important;max-width:100%;max-height:52vh;display:block;margin:12px auto 0;touch-action:auto!important}
+#pick button[aria-pressed=true]{border:2px solid var(--a)}#pad{display:grid;grid-template-columns:repeat(3,72px);gap:8px;justify-content:center;margin:10px 0}#pad button{min-height:56px;font-size:22px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#pad .u{grid-column:2}#pad .l{grid-column:1}#step{font-size:13px}#pad .d{grid-column:2}
 </style>
 <main><header><svg class='logo' viewBox='0 0 48 48'><rect width='48' height='48' rx='14' fill='#ff8fd0'/><path d='M24 11v18m-8-8 8 8 8-8M14 37h20' fill='none' stroke='#2b0f33' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/></svg><div><h1>SaveKit</h1><p>Unduh, buka link, siapkan video.</p></div><button type="button" id="setbtn" aria-label="Pengaturan tampilan" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M14 4v6M6 14v6"/></svg></button></header>
 <div id="set" class="box" hidden><h3>Warna tombol</h3><div class="sw" id="cols"></div><h3>Latar belakang</h3><div class="sw" id="bgs"></div></div>
@@ -58,7 +61,8 @@ progress{-webkit-appearance:none;appearance:none;height:22px;border:1px solid va
 <div class="box"><h3>Domain didukung</h3><p>Pengalihan biasa: bit.ly, tinyurl.com, is.gd, v.gd, t.co, rb.gy.<br>Lewat mesin terpisah: sfl.gl, bicolink.com (bisa gagal jika ada captcha atau diblokir).</p></div></section>
 <section id="t4" hidden><h2>Nick FF</h2><div class="chips"><span>2 mentahan</span><span>Geser teks</span><span>Atur ukuran</span></div><p>Pilih mentahan, ketik nick, geser teks ke tempatnya.</p>
 <div class="row3"><button data-tp="0">Mentahan 1</button><button data-tp="1">Mentahan 2</button><button id="own">Foto sendiri</button></div><input type="file" id="ownf" accept="image/*" hidden>
-<canvas id="cv" hidden></canvas><div id="nk"><p>Ketuk atau geser di foto untuk memindahkan nick yang dipilih.</p><input id="n1" placeholder="Nick 1" maxlength="30"><input id="n2" placeholder="Nick 2 (opsional)" maxlength="30">
+<canvas id="cv" hidden></canvas><div id="nk"><div id="pick" class="row3"><button data-n="0" aria-pressed="true">Geser Nick 1</button><button data-n="1" aria-pressed="false">Geser Nick 2</button><button id="rst">Posisi awal</button></div>
+<div id="pad"><button data-x="0" data-y="-1" aria-label="Naik" class="u">&#8593;</button><button data-x="-1" data-y="0" aria-label="Kiri" class="l">&#8592;</button><button id="step" aria-pressed="false">Halus</button><button data-x="1" data-y="0" aria-label="Kanan" class="r">&#8594;</button><button data-x="0" data-y="1" aria-label="Turun" class="d">&#8595;</button></div><input id="n1" placeholder="Nick 1" maxlength="30"><input id="n2" placeholder="Nick 2 (opsional)" maxlength="30">
 <label>Ukuran<input type="range" id="sz" min="15" max="120" value="38"></label>
 <label>Font<select id="fn"><option value="ffgff">FF sekarang (GFF Latin Medium)</option><option value="ffold">FF old (Teuton Normal)</option></select></label><p id="fm" role="status"></p>
 <label>Warna<input type="color" id="co" value="#ffffff"></label><button id="mk" class="m go">Bikin</button></div>
@@ -145,12 +149,18 @@ const cv=$('cv'),cx=cv.getContext('2d'),F={ffgff:'/fonts/gff-latin-medium.ttf',f
 for(const k in F)new FontFace(k,`url(${F[k]})`).load().then(f=>{document.fonts.add(f);draw()}).catch(()=>{$('fm').textContent='Font FF belum diupload ke public/fonts, sementara memakai font cadangan.'});
 function draw(){if(!bg)return;cv.width=bg.naturalWidth;cv.height=bg.naturalHeight;cx.drawImage(bg,0,0);cx.textAlign='center';cx.textBaseline='middle';cx.font=`${$('sz').value/1000*cv.width}px ${$('fn').value},sans-serif`;cx.fillStyle=$('co').value;cx.shadowColor='#000a';cx.shadowBlur=cv.width/300;
 [$('n1').value,$('n2').value].forEach((t,i)=>cx.fillText(t,pos[i][0]*cv.width,pos[i][1]*cv.height))}
-function load(src,p){const i=new Image();i.onload=()=>{bg=i;pos=p.map(a=>[...a]);cv.hidden=false;$('res').hidden=$('dl4').hidden=true;draw()};i.onerror=()=>$('fm').textContent='Foto gagal dimuat. Cek folder public/mentahan.';i.src=src}
+function load(src,p){const i=new Image();i.onload=()=>{bg=i;pos=p.map(a=>[...a]);start=p;cv.hidden=false;$('res').hidden=$('dl4').hidden=true;draw()};i.onerror=()=>$('fm').textContent='Foto gagal dimuat. Cek folder public/mentahan.';i.src=src}
 document.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>load(...T[b.dataset.tp]));
 $('own').onclick=()=>$('ownf').click();$('ownf').onchange=()=>{const f=$('ownf').files[0];if(f)load(URL.createObjectURL(f),[[.5,.8],[.5,.9]])};
-['n1','n2','sz','fn','co'].forEach(i=>$(i).addEventListener('input',draw));$('n1').onfocus=()=>sel=0;$('n2').onfocus=()=>sel=1;
-function move(e){if(!bg)return;const r=cv.getBoundingClientRect();pos[sel]=[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];draw()}
-cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);move(e)};cv.onpointermove=e=>{if(cv.hasPointerCapture(e.pointerId))move(e)};
+['n1','n2','sz','fn','co'].forEach(i=>$(i).addEventListener('input',draw));let start=[],fast=false,timer;
+function nudge(x,y){if(!bg)return;const d=fast?20:3;pos[sel][0]=Math.min(1,Math.max(0,pos[sel][0]+x*d/cv.width*(cv.width/1000)));pos[sel][1]=Math.min(1,Math.max(0,pos[sel][1]+y*d/1000*(cv.width/cv.height)));draw()}
+const stop=()=>{clearTimeout(timer);clearInterval(timer)};
+document.querySelectorAll('#pad [data-x]').forEach(k=>{const go=()=>nudge(+k.dataset.x,+k.dataset.y);
+k.onpointerdown=()=>{stop();go();timer=setTimeout(()=>timer=setInterval(go,60),350)};k.onpointerup=k.onpointerleave=k.onpointercancel=stop;k.onclick=e=>{if(!e.detail)go()};k.oncontextmenu=e=>e.preventDefault()});
+$('step').onclick=()=>{fast=!fast;$('step').textContent=fast?'Cepat':'Halus';$('step').setAttribute('aria-pressed',fast)};
+function choose(i){sel=i;document.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.n===i))}
+document.querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>choose(+x.dataset.n));$('n1').onfocus=()=>choose(0);$('n2').onfocus=()=>choose(1);
+$('rst').onclick=()=>{if(bg){pos=start.map(a=>[...a]);draw()}};
 $('mk').onclick=()=>{if(!bg||!($('n1').value||$('n2').value))return $('fm').textContent='Pilih mentahan dan isi nick dulu.';draw();cv.toBlob(b=>{blob=b;$('res').src=URL.createObjectURL(b);$('res').hidden=$('dl4').hidden=false;$('res').scrollIntoView({behavior:'smooth'})},'image/jpeg',.95)};
 $('dl4').onclick=async()=>{const f=new File([blob],'nick-ff.jpg',{type:'image/jpeg'});if(navigator.canShare?.({files:[f]})){try{return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return}}const a=el('a');a.href=$('res').src;a.download=f.name;a.click()};
 </script></html>
