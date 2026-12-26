@@ -56,6 +56,7 @@ canvas{max-height:46vh}
 :root{--bg:#0e1430;--card:#18204a;--line:#2e3a6e;--a:#5ff0dc}:root[data-light]{--card:#fff;--line:#0002}
 #gate{text-align:center;padding:6px 16px 16px}#gate .row{display:block}#gate input{width:100%;text-align:center}#gate .m{margin-top:10px}#gate #tg{width:100%;justify-content:center;background:transparent;color:var(--a);border:2px solid var(--a);box-shadow:none;margin:0 0 6px}:root[data-light] #gate #tg{color:var(--text)}
 #opts{display:flex;gap:8px;margin-bottom:6px}#opts>*{flex:1;margin:0!important}#gate #sl{background:transparent;border:2px solid var(--a);color:var(--a);box-shadow:none}:root[data-light] #gate #sl{color:var(--text)}
+details{border:1px solid var(--line);border-radius:16px;padding:0 14px;margin:8px 0;background:var(--bg)}details[open]{border-color:var(--a)}summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0}summary::-webkit-details-marker{display:none}summary::after{content:'+';flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--a);color:#10131a;font-weight:800}details[open] summary::after{content:'\2212'}details p{margin-top:0;animation:in .25s}#quota{color:var(--a);font-weight:600}
 </style>
 <main><header><img class="brand" src="/logo.png" alt="SaveKit"><button type="button" id="setbtn" aria-label="Pengaturan tampilan" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M14 4v6M6 14v6"/></svg></button></header>
 <div id="set" class="box" hidden><h3>Warna tombol</h3><div class="sw" id="cols"></div><h3>Latar belakang</h3><div class="sw" id="bgs"></div></div>
@@ -80,7 +81,7 @@ canvas{max-height:46vh}
 <h3>Warna nick</h3><input type="hidden" id="co" value="#e6e6e6"><div class="row3" id="warna"><button data-c="#e6e6e6" aria-pressed="true">Putih</button><button data-c="#f9bd45" aria-pressed="false" style="color:#f9bd45">Emas</button></div><button id="mk" class="m go">Bikin</button></div>
 <div id="rv" hidden><button class="m" id="bk">&#8592; Kembali edit</button><img id="res" alt="Hasil nick"><button id="dl4" class="m go">Download</button></div></section>
 <section id="t2" class="locked" hidden><h2>Bypass HD</h2><div id="gate" class="box"><h3>Fitur terkunci</h3><p>1. Pilih cara ambil key.<br>2. Tempel di bawah, lalu buka fitur.</p><div id="opts"><a class="dl" id="tg" target="_blank" rel="noopener" hidden>Lewat Telegram</a><button type="button" id="sl" hidden>Lewat link</button></div><div class="row"><input id="key" placeholder="Masukkan key" autocomplete="off"></div><button id="unlock" class="m go">Buka fitur</button><p id="km" role="alert"></p></div><div class="chips"><span>Di HP kamu</span><span>Tanpa upload</span><span>60 FPS</span></div><p>Video diproses di HP kamu dan tidak diunggah.</p>
-<input id="file" type="file" accept="video/*" hidden><div id="stage"><video id="pv" controls playsinline hidden></video></div><p id="info"></p><button id="change" class="m" hidden>Ganti video</button>
+<input id="file" type="file" accept="video/*" hidden><div id="stage"><video id="pv" controls playsinline hidden></video></div><p id="quota"></p><p id="info"></p><button id="change" class="m" hidden>Ganti video</button>
 <div id="modes"><button class="m" data-m="1" aria-pressed="true">Ultra / Max Original<em>Kualitas asli</em><small>Kualitas asli dipertahankan. Cocok untuk video yang sudah jernih.</small></button>
 <button class="m" data-m="2" aria-pressed="false">Smooth 60 FPS<em>60 fps</em><small>Gerakan distabilkan ke 60 fps dengan kompresi minimal. Cocok untuk game, dance, dan edit cepat.</small></button><button id="run">Pilih video &amp; proses</button></div><div class="box"><h3>Sebelum mulai</h3><ul><li>Maksimal 200 MB. Video pendek lebih aman untuk memori HP.</li><li>Video diproses di HP, tidak diunggah.</li><li>Video 30 fps tidak otomatis jadi lebih halus: frame hanya digandakan.</li><li>Jangan tutup halaman saat memproses.</li></ul></div><p id="pct"></p>
 <progress id="bar" max="1" hidden></progress><button id="stop" class="m" hidden>Batal</button><button id="save" class="m" hidden>Download</button>
@@ -130,15 +131,16 @@ say([size?.[1],fps?fps[1]+' fps':'fps tidak terbaca',mb(f.size)].join(', '))}
 catch(e){if(!cancelled)say(e.message||fail)}busy(false)};
 let mode='1';document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 $('change').onclick=()=>{$('file').value='';$('file').click()};
-$('run').onclick=async()=>{if(!meta){$('change').onclick();return}const b={dataset:{m:mode}};busy(true);cancelled=false;out=null;$('save').hidden=true;$('bar').hidden=false;$('bar').value=0;say('Memproses, jangan tutup halaman...');
+$('run').onclick=async()=>{if(!meta){$('change').onclick();return}
+$('run').disabled=true;try{if(await quota('&peek=1')<1)throw Error('Jatah 3x hari ini sudah habis. Reset jam 00.00 WIB.')}catch(e){say(e.message);$('run').disabled=false;return}const b={dataset:{m:mode}};busy(true);cancelled=false;out=null;$('save').hidden=true;$('bar').hidden=false;$('bar').value=0;say('Memproses, jangan tutup halaman...');
 const smooth=b.dataset.m==='2',even='scale=trunc(iw/2)*2:trunc(ih/2)*2';
 const enc=['-c:v','libx264','-preset','ultrafast','-crf',smooth?'18':'17','-vf',(smooth?'fps=60,':'')+even,'-pix_fmt','yuv420p','-c:a','aac','-b:a','192k'];
 try{await engine();await ff.writeFile('in',new Uint8Array(await src.arrayBuffer()));
 if(await ff.exec(['-i','in',...(meta.copy&&(!smooth||Math.abs(meta.fps-60)<1)?['-c','copy']:enc),'-movflags','+faststart','-y','out.mp4']))throw Error(fail);
-const d=await ff.readFile('out.mp4');await ff.deleteFile('out.mp4');out=new File([d],'savekit.mp4',{type:'video/mp4'});show(out);$('pv').scrollIntoView({behavior:'smooth'});say('\u2713 Selesai. Video di atas adalah HASILNYA, putar untuk cek. '+mb(out.size));$('save').hidden=false}
-catch(e){if(!cancelled){say(fail);ff?.terminate()}}$('bar').hidden=true;$('pct').textContent='';busy(false)};
+const d=await ff.readFile('out.mp4');await ff.deleteFile('out.mp4');if(cancelled)return;await quota('');out=new File([d],'savekit.mp4',{type:'video/mp4'});show(out);$('pv').scrollIntoView({behavior:'smooth'});say('\u2713 Selesai. Video di atas adalah HASILNYA, putar untuk cek. '+mb(out.size));$('save').hidden=false}
+catch(e){if(!cancelled){say(e.q?e.message:fail);ff?.terminate()}}$('bar').hidden=true;$('pct').textContent='';busy(false)};
 $('stop').onclick=()=>{cancelled=true;ff?.terminate();$('bar').hidden=true;meta=null;$('file').value='';busy(false);say('Dibatalkan. Pilih video lagi.')};
-$('save').onclick=async()=>{if(navigator.canShare?.({files:[out]})){try{return await navigator.share({files:[out]})}catch(e){if(e.name==='AbortError')return}}
+$('save').onclick=async()=>{if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&navigator.canShare?.({files:[out]})){try{return await navigator.share({files:[out]})}catch(e){if(e.name==='AbortError')return}}
 const a=el('a');a.href=url;a.download=out.name;a.click()};
 $('bf').onsubmit=async e=>{e.preventDefault();const b=$('bf').querySelector('.go');b.disabled=true;$('br').hidden=true;$('manual').hidden=true;$('bm').textContent='Memproses, sfl.gl bisa butuh puluhan detik...';
 try{const r=await fetch('/api/bypass?url='+encodeURIComponent($('bu').value.trim())),j=await r.json();if(!r.ok)throw Error(j.error);$('bt').textContent=j.result;$('open').href=j.result;$('br').hidden=false;$('bm').textContent='\u2713 Tujuan ditemukan'}
@@ -181,11 +183,14 @@ $('rst').onclick=()=>{if(bg){pos=start.map(a=>[...a]);if(sz0)$('sz').value=sz0;d
 $('bk').onclick=()=>history.back();
 addEventListener('popstate',()=>{document.body.classList.remove('res2');$('rv').hidden=true});
 $('mk').onclick=()=>{if(!bg||!($('n1').value||$('n2').value))return $('fm').textContent='Pilih mentahan dan isi nick dulu.';draw();cv.toBlob(b=>{blob=b;$('res').src=URL.createObjectURL(b);$('rv').hidden=false;history.pushState({r:2},'');document.body.classList.add('res2');scrollTo(0,0)},'image/jpeg',.95)};
-$('dl4').onclick=async()=>{const f=new File([blob],'nick-ff.jpg',{type:'image/jpeg'});if(navigator.canShare?.({files:[f]})){try{return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return}}const a=el('a');a.href=$('res').src;a.download=f.name;a.click()};
+$('dl4').onclick=async()=>{const f=new File([blob],'nick-ff.jpg',{type:'image/jpeg'});if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]})){try{return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return}}const a=el('a');a.href=$('res').src;a.download=f.name;a.click()};
 let dev='';try{dev=localStorage.getItem('hddev')||''}catch{}if(!dev){dev=Math.random().toString(36).slice(2)+Date.now().toString(36);try{localStorage.setItem('hddev',dev)}catch{}}
+let hdKey='';
+async function quota(peek){const r=await fetch('/api/use?k='+encodeURIComponent(hdKey)+'&d='+dev+peek),j=await r.json();if(!r.ok)throw Object.assign(Error(j.error),{q:1});
+$('quota').textContent=j.left>3?'Mode pemilik: tanpa batas':'Sisa hari ini: '+j.left+' dari 3. Reset 00.00 WIB.';return j.left}
 async function unlock(k,manual){try{const r=await fetch('/api/key?k='+encodeURIComponent(k)+'&d='+dev),j=await r.json().catch(()=>{throw Error('Server tidak merespons. Buka lewat savekit-eight.vercel.app.')});if(!r.ok)throw Error(j.error);
 if(/^https:/.test(j.link)){$('tg').href=j.link;$('tg').hidden=false}
-$('t2').classList.toggle('locked',!j.ok);if(j.ok){try{localStorage.setItem('hdkey',k)}catch{}}else if(manual||k)$('km').textContent='Key salah, kedaluwarsa, atau sudah dipakai. Ambil yang baru.'}
+$('t2').classList.toggle('locked',!j.ok);if(j.ok){hdKey=k;quota('&peek=1').catch(e=>say(e.message));try{localStorage.setItem('hdkey',k)}catch{}}else if(manual||k)$('km').textContent='Key salah, kedaluwarsa, atau sudah dipakai. Ambil yang baru.'}
 catch(e){$('km').textContent=e.message}}
 $('unlock').onclick=()=>unlock($('key').value.trim(),true);
 let saved='';try{saved=localStorage.getItem('hdkey')||''}catch{}
@@ -197,6 +202,6 @@ if(claimCode){history.replaceState(null,'',location.pathname);document.querySele
 let t='';try{t=localStorage.getItem('hdstart')||''}catch{}
 short('?c='+encodeURIComponent(claimCode)+'&t='+encodeURIComponent(t)+'&d='+dev).then(async j=>{$('key').value=j.key;await unlock(j.key,true);const box=el('div');box.className='box';const b=el('button','Salin key');b.className='m';
 b.onclick=()=>navigator.clipboard.writeText(j.key).then(()=>b.textContent='Tersalin').catch(()=>b.textContent='Tekan lama key untuk menyalin');
-box.append(el('h3','Key kamu (berlaku 24 jam)'),el('p',j.key),b);$('gate').after(box)}).catch(e=>$('km').textContent=e.message)}
+box.append(el('h3','Key kamu (permanen di HP ini)'),el('p',j.key),b);$('gate').after(box)}).catch(e=>$('km').textContent=e.message)}
 else unlock(saved);
 </script></html>
