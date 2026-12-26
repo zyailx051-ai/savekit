@@ -57,6 +57,9 @@ canvas{max-height:46vh}
 #gate{text-align:center;padding:6px 16px 16px}#gate .row{display:block}#gate input{width:100%;text-align:center}#gate .m{margin-top:10px}#gate #tg{width:100%;justify-content:center;background:transparent;color:var(--a);border:2px solid var(--a);box-shadow:none;margin:0 0 6px}:root[data-light] #gate #tg{color:var(--text)}
 #opts{display:flex;gap:8px;margin-bottom:6px}#opts>*{flex:1;margin:0!important}#gate #sl{background:transparent;border:2px solid var(--a);color:var(--a);box-shadow:none}:root[data-light] #gate #sl{color:var(--text)}
 details{border:1px solid var(--line);border-radius:16px;padding:0 14px;margin:8px 0;background:var(--bg)}details[open]{border-color:var(--a)}summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0}summary::-webkit-details-marker{display:none}summary::after{content:'+';flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--a);color:#10131a;font-weight:800}details[open] summary::after{content:'\2212'}details p{margin-top:0;animation:in .25s}#quota{color:var(--a);font-weight:600}
+#pop{position:fixed;inset:0;z-index:50;background:#050816d9;display:grid;place-items:center;padding:24px}#pop .card{position:relative;z-index:1;width:100%;max-width:340px;text-align:center;padding:24px 20px;border-radius:44px;border:2px solid var(--a);background:radial-gradient(circle at 25% 15%,#ffffff40,transparent 30%),var(--card);color:var(--text);animation:boing .5s cubic-bezier(.3,1.6,.5,1)}#pop p{user-select:all;-webkit-user-select:all;font-weight:800;color:var(--a);border:1px dashed var(--a);border-radius:20px;padding:12px}#pop button{margin:0 auto 14px;width:80%;background:var(--a);color:#10131a;font-weight:800;animation:bob 1.6s ease-in-out infinite}
+#pop i{position:absolute;width:var(--s,44px);height:var(--s,44px);border-radius:50%;border:2px solid var(--a);background:radial-gradient(circle at 30% 30%,#fff9,transparent 25%);animation:bob 2.4s ease-in-out infinite}#pop i:nth-of-type(1){top:12%;left:10%}#pop i:nth-of-type(2){top:18%;right:12%;--s:26px}#pop i:nth-of-type(3){top:70%;left:6%;--s:22px}#pop i:nth-of-type(4){bottom:12%;right:10%;--s:60px}#pop i:nth-of-type(5){bottom:8%;left:28%;--s:30px}#pop i:nth-of-type(6){top:8%;left:55%;--s:18px}
+@keyframes boing{from{transform:scale(.3);opacity:0}}@keyframes bob{50%{translate:0 -8px}}
 </style>
 <main><header><img class="brand" src="/logo.png" alt="SaveKit"><button type="button" id="setbtn" aria-label="Pengaturan tampilan" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M14 4v6M6 14v6"/></svg></button></header>
 <div id="set" class="box" hidden><h3>Warna tombol</h3><div class="sw" id="cols"></div><h3>Latar belakang</h3><div class="sw" id="bgs"></div></div>
@@ -190,7 +193,7 @@ async function quota(peek){const r=await fetch('/api/use?k='+encodeURIComponent(
 $('quota').textContent=j.left>3?'Mode pemilik: tanpa batas':'Sisa hari ini: '+j.left+' dari 3. Reset 00.00 WIB.';return j.left}
 async function unlock(k,manual){try{const r=await fetch('/api/key?k='+encodeURIComponent(k)+'&d='+dev),j=await r.json().catch(()=>{throw Error('Server tidak merespons. Buka lewat savekit-eight.vercel.app.')});if(!r.ok)throw Error(j.error);
 if(/^https:/.test(j.link)){$('tg').href=j.link;$('tg').hidden=false}
-$('t2').classList.toggle('locked',!j.ok);if(j.ok){hdKey=k;quota('&peek=1').catch(e=>say(e.message));try{localStorage.setItem('hdkey',k)}catch{}}else if(manual||k)$('km').textContent='Key salah, kedaluwarsa, atau sudah dipakai. Ambil yang baru.'}
+$('t2').classList.toggle('locked',!j.ok);if(j.ok){hdKey=k;try{localStorage.removeItem('hdnew')}catch{}quota('&peek=1').catch(e=>say(e.message));try{localStorage.setItem('hdkey',k)}catch{}}else if(manual||k)$('km').textContent='Key salah, kedaluwarsa, atau sudah dipakai. Ambil yang baru.'}
 catch(e){$('km').textContent=e.message}}
 $('unlock').onclick=()=>unlock($('key').value.trim(),true);
 let saved='';try{saved=localStorage.getItem('hdkey')||''}catch{}
@@ -200,8 +203,12 @@ $('sl').onclick=async()=>{try{const j=await short('');localStorage.setItem('hdst
 const claimCode=new URLSearchParams(location.search).get('claim');
 if(claimCode){history.replaceState(null,'',location.pathname);document.querySelector('[data-t="t2"]').click();
 let t='';try{t=localStorage.getItem('hdstart')||''}catch{}
-short('?c='+encodeURIComponent(claimCode)+'&t='+encodeURIComponent(t)+'&d='+dev).then(async j=>{$('key').value=j.key;await unlock(j.key,true);const box=el('div');box.className='box';const b=el('button','Salin key');b.className='m';
-b.onclick=()=>navigator.clipboard.writeText(j.key).then(()=>b.textContent='Tersalin').catch(()=>b.textContent='Tekan lama key untuk menyalin');
-box.append(el('h3','Key kamu (permanen di HP ini)'),el('p',j.key),b);$('gate').after(box)}).catch(e=>$('km').textContent=e.message)}
-else unlock(saved);
+short('?c='+encodeURIComponent(claimCode)+'&t='+encodeURIComponent(t)+'&d='+dev).then(j=>pop(j.key)).catch(e=>$('km').textContent=e.message)}
+else{unlock(saved);try{const n=localStorage.getItem('hdnew');if(n&&!saved)pop(n)}catch{}}
+function pop(key){try{localStorage.setItem('hdnew',key)}catch{}
+const o=el('div'),c=el('div'),b=el('button','Salin key');o.id='pop';c.className='card';b.type='button';
+c.append(el('h3','Key kamu sudah jadi!'),el('p',key),b,el('small','Salin, ketuk di mana saja, lalu tempel key di kolom.'));o.append(c);
+for(let i=0;i<6;i++)o.append(el('i'));
+b.onclick=e=>{e.stopPropagation();navigator.clipboard.writeText(key).then(()=>b.textContent='\u2713 Tersalin').catch(()=>b.textContent='Tekan lama key untuk menyalin')};
+let held=false;c.querySelector('p').oncontextmenu=()=>held=true;o.onclick=()=>{if(held){held=false;return}o.remove()};document.body.append(o)}
 </script></html>
