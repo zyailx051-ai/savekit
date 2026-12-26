@@ -60,6 +60,18 @@ details{border:1px solid var(--line);border-radius:16px;padding:0 14px;margin:8p
 #pop{position:fixed;inset:0;z-index:50;background:#050816d9;display:grid;place-items:center;padding:24px}#pop .card{position:relative;z-index:1;width:100%;max-width:340px;text-align:center;padding:24px 20px;border-radius:44px;border:2px solid var(--a);background:radial-gradient(circle at 25% 15%,#ffffff40,transparent 30%),var(--card);color:var(--text);animation:boing .5s cubic-bezier(.3,1.6,.5,1)}#pop p{user-select:all;-webkit-user-select:all;font-weight:800;color:var(--a);border:1px dashed var(--a);border-radius:20px;padding:12px}#pop button{margin:0 auto 14px;width:80%;background:var(--a);color:#10131a;font-weight:800;animation:bob 1.6s ease-in-out infinite}
 #pop i{position:absolute;width:var(--s,44px);height:var(--s,44px);border-radius:50%;border:2px solid var(--a);background:radial-gradient(circle at 30% 30%,#fff9,transparent 25%);animation:bob 2.4s ease-in-out infinite}#pop i:nth-of-type(1){top:12%;left:10%}#pop i:nth-of-type(2){top:18%;right:12%;--s:26px}#pop i:nth-of-type(3){top:70%;left:6%;--s:22px}#pop i:nth-of-type(4){bottom:12%;right:10%;--s:60px}#pop i:nth-of-type(5){bottom:8%;left:28%;--s:30px}#pop i:nth-of-type(6){top:8%;left:55%;--s:18px}
 @keyframes boing{from{transform:scale(.3);opacity:0}}@keyframes bob{50%{translate:0 -8px}}
+#pop .card a.dl{background:var(--a);color:#10131a;font-weight:800;justify-content:center;margin:14px 0 8px}#pop .card a.dl+button{animation:none;background:transparent;color:var(--mute);box-shadow:none}
+#pop{overflow:hidden;backdrop-filter:none}
+#pop i,#pop i:nth-of-type(n){top:auto;right:auto;bottom:-80px;pointer-events:none;border:1.5px solid var(--a);background:radial-gradient(circle at 30% 28%,#fff 0 7%,transparent 22%),radial-gradient(circle,transparent 50%,#6fd3ff55);animation-name:naik;animation-timing-function:linear;animation-iteration-count:infinite}
+@keyframes naik{50%{transform:translate(18px,-55vh)}to{transform:translate(-8px,-118vh)}}
+#pop .card{border-radius:48px;box-shadow:0 0 0 6px #5ff0dc22,0 0 40px #5ff0dc55,inset 0 4px 14px #ffffff30}
+#pop .card::before,#pop .card::after{content:'';position:absolute;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,#6fd3ff 40%,var(--a));animation:bob 3s ease-in-out infinite}#pop .card::before{width:64px;height:64px;top:-28px;left:-14px}#pop .card::after{width:40px;height:40px;bottom:-16px;right:-8px;animation-delay:-1.5s}
+#pop h3{font-size:24px;margin-top:4px}#pop .card small{display:block;margin-bottom:6px}
+#pop .card a.dl,#pop .card button{width:86%;margin:14px auto 0;border-radius:99px;animation:layang 2.2s ease-in-out infinite}
+#pop .card a.dl{background:linear-gradient(120deg,var(--a),#6fd3ff);box-shadow:0 10px 22px #5ff0dc55,inset 0 3px 6px #fff9}
+#pop .card a.dl+button{animation:layang 2.6s ease-in-out -1s infinite;border:2px solid var(--line);background:#ffffff0d}
+#pop .card :is(a.dl,button):active{animation-play-state:paused;scale:.94}
+@keyframes layang{50%{translate:0 -7px}}
 </style>
 <main><header><img class="brand" src="/logo.png" alt="SaveKit"><button type="button" id="setbtn" aria-label="Pengaturan tampilan" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M14 4v6M6 14v6"/></svg></button></header>
 <div id="set" class="box" hidden><h3>Warna tombol</h3><div class="sw" id="cols"></div><h3>Latar belakang</h3><div class="sw" id="bgs"></div></div>
@@ -198,17 +210,21 @@ catch(e){$('km').textContent=e.message}}
 $('unlock').onclick=()=>unlock($('key').value.trim(),true);
 let saved='';try{saved=localStorage.getItem('hdkey')||''}catch{}
 const short=async q=>{const r=await fetch('/api/short'+q),j=await r.json();if(!r.ok)throw Error(j.error);return j};
-short('').then(j=>$('sl').hidden=!j.link).catch(()=>{});
+short('').then(j=>{$('sl').hidden=!j.link;donate(j.donate)}).catch(()=>{});
 $('sl').onclick=async()=>{try{const j=await short('');localStorage.setItem('hdstart',j.start);location.href=j.link}catch(e){$('km').textContent=e.message||'Gagal membuka link.'}};
 const claimCode=new URLSearchParams(location.search).get('claim');
 if(claimCode){history.replaceState(null,'',location.pathname);document.querySelector('[data-t="t2"]').click();
 let t='';try{t=localStorage.getItem('hdstart')||''}catch{}
 short('?c='+encodeURIComponent(claimCode)+'&t='+encodeURIComponent(t)+'&d='+dev).then(j=>pop(j.key)).catch(e=>$('km').textContent=e.message)}
 else{unlock(saved);try{const n=localStorage.getItem('hdnew');if(n&&!saved)pop(n)}catch{}}
+function donate(link){if(!/^https:\/\//.test(link||'')||claimCode)return;try{if(sessionStorage.getItem('don'))return;sessionStorage.setItem('don','1')}catch{}
+const o=el('div'),c=el('div'),a=el('a','Donasi di SociaBuzz'),b=el('button','Nanti aja');o.id='pop';c.className='card';a.className='dl';a.href=link;a.target='_blank';a.rel='noopener';b.type='button';
+c.append(el('h3','Dukung SaveKit'),el('small','Kalau web ini membantu, kamu bisa traktir biar tetap jalan. Sukarela, semua fitur tetap bisa dipakai.'),a,b);o.append(c);
+for(let i=0;i<14;i++){const g=el('i');g.style.cssText=`left:${(i*37)%96}%;--s:${18+(i*23)%50}px;animation-duration:${5+i%5}s;animation-delay:-${i*1.3}s`;o.append(g)}a.onclick=()=>setTimeout(()=>o.remove(),100);b.onclick=()=>o.remove();document.body.append(o)}
 function pop(key){try{localStorage.setItem('hdnew',key)}catch{}
 const o=el('div'),c=el('div'),b=el('button','Salin key');o.id='pop';c.className='card';b.type='button';
 c.append(el('h3','Key kamu sudah jadi!'),el('p',key),b,el('small','Salin, ketuk di mana saja, lalu tempel key di kolom.'));o.append(c);
-for(let i=0;i<6;i++)o.append(el('i'));
+for(let i=0;i<14;i++){const g=el('i');g.style.cssText=`left:${(i*37)%96}%;--s:${18+(i*23)%50}px;animation-duration:${5+i%5}s;animation-delay:-${i*1.3}s`;o.append(g)}
 b.onclick=e=>{e.stopPropagation();navigator.clipboard.writeText(key).then(()=>b.textContent='\u2713 Tersalin').catch(()=>b.textContent='Tekan lama key untuk menyalin')};
 let held=false;c.querySelector('p').oncontextmenu=()=>held=true;o.onclick=()=>{if(held){held=false;return}o.remove()};document.body.append(o)}
 </script></html>
