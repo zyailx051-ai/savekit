@@ -115,22 +115,24 @@ async function bypass(s) {
 const newKey = () => { const d = (Date.now() + 864e5).toString(36) + '-' + crypto.randomBytes(5).toString('hex'); return d + '-' + mac('key' + d).replace(/[-_]/g, 'x').slice(0, 12); };
 function validKey(k) {
   const [exp, rnd, sig] = k.split('-');
-  return !!sig && sig === mac('key' + exp + '-' + rnd).replace(/[-_]/g, 'x').slice(0, 12) && Date.now() < parseInt(exp, 36);
+  return !!sig && sig === mac('key' + exp + '-' + rnd).replace(/[-_]/g, 'x').slice(0, 12);
 }
-// Key bot terikat ke perangkat pertama yang memakainya (perlu Upstash Redis)
-async function claim(key, device) {
+// Semua status key dan kuota disimpan di Upstash Redis. Tanpa database, akses ditolak.
+async function redis(...cmd) {
   const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-  if (!url) return true;
-  if (!device) return false;
-  const redis = async cmd => {
-    const r = await fetch(url, { method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: JSON.stringify(cmd), signal: AbortSignal.timeout(8000) });
-    if (!r.ok) throw new Error('Database key bermasalah, coba lagi');
-    return (await r.json()).result;
-  };
-  if (await redis(['SET', 'key:' + key, device, 'NX', 'EX', 86400]) === 'OK') return true;
-  return await redis(['GET', 'key:' + key]) === device;
+  if (!url) throw new Error('Database belum dipasang (Upstash)');
+  const r = await fetch(url, { method: 'POST', headers: { Authorization: 'Bearer ' + (process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN) }, body: JSON.stringify(cmd), signal: AbortSignal.timeout(8000) });
+  if (!r.ok) throw new Error('Database bermasalah, coba lagi');
+  return (await r.json()).result;
 }
+// Terikat permanen ke perangkat pertama; key baru hanya bisa diaktifkan dalam 24 jam
+async function claim(key, device, canBind = true) {
+  if (!device) return false;
+  if (canBind && await redis('SET', 'key:' + key, device, 'NX') === 'OK') return true;
+  return await redis('GET', 'key:' + key) === device;
+}
+const owner = k => (process.env.HD_KEY || '').split(',').map(x => x.trim()).filter(Boolean).includes(k);
+const allowed = async (k, d) => owner(k) || (validKey(k) && claim(k, d, Date.now() < parseInt(k.split('-')[0], 36)));
 const hits = new Map(); setInterval(() => hits.clear(), 60000).unref();
 const send = (res, code, o) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)); };
 
@@ -148,7 +150,7 @@ module.exports = async (req, res) => {
       const m = up.message;
       if (!m?.text || m.chat.type !== 'private') return send(res, 200, {});
       const reply = { chat_id: m.chat.id, parse_mode: 'HTML', reply_markup: { keyboard: [[{ text: '/key' }]], resize_keyboard: true, is_persistent: true } };
-      if (m.text.startsWith('/key')) return send(res, 200, { method: 'sendMessage', ...reply, text: 'Key Bypass HD kamu (berlaku 24 jam). Tap untuk menyalin:\n\n<code>' + newKey() + '</code>' });
+      if (m.text.startsWith('/key')) return send(res, 200, { method: 'sendMessage', ...reply, text: 'Key Bypass HD kamu (permanen untuk 1 HP, aktifkan dalam 24 jam). Tap untuk menyalin:\n\n<code>' + newKey() + '</code>' });
       const web = 'https://' + req.headers.host;
       return send(res, 200, { method: 'sendPhoto', ...reply, photo: web + '/bot.jpg', caption: `<b>Halo, selamat datang di SaveKit!</b>
 
@@ -159,7 +161,7 @@ Kotak alat buat kamu yang suka bikin konten:
 🎮 <b>Nick FF</b>: tulis nick di mentahan, atur posisi, ukuran, dan warna.
 🎬 <b>Bypass HD</b>: siapkan video 60 FPS langsung di HP, tanpa diunggah.
 
-Tekan /key buat ambil key Bypass HD (berlaku 24 jam).
+Tekan /key buat ambil key Bypass HD (permanen, 3x proses per hari).
 
 Web: ${web}` });
     }
@@ -171,10 +173,8 @@ Web: ${web}` });
       return send(res, 200, await (/(^|\.)tiktok\.com$/.test(t.hostname) ? tiktok : other)(t.href));
     }
     if (path === '/api/key') {
-      const keys = (process.env.HD_KEY || '').split(',').map(x => x.trim()).filter(Boolean);
       const k = (u.searchParams.get('k') || '').trim(), d = (u.searchParams.get('d') || '').slice(0, 64);
-      let ok = (!keys.length && !process.env.TG_SECRET && !process.env.SHORT_LINK) || keys.includes(k);
-      if (!ok && validKey(k)) ok = await claim(k, d);
+      const ok = await allowed(k, d);
       return send(res, 200, { ok, link: process.env.TG_LINK ? process.env.TG_LINK.split('?')[0] + '?start=web' : '' });
     }
     // Ambil key lewat shortlink: harus mulai dari tombol di web, tunggu 20 detik, lalu kembali membawa CLAIM_CODE
@@ -185,6 +185,19 @@ Web: ${web}` });
       if (!CLAIM_CODE || c !== CLAIM_CODE || sig !== mac('start' + t) || !(age > 20000 && age < 18e5)) return send(res, 403, { error: 'Ambil key lewat tombol "Lewati link" di web, lalu selesaikan linknya.' });
       if (!await claim('s' + start, (u.searchParams.get('d') || '').slice(0, 64))) return send(res, 403, { error: 'Link ini sudah dipakai. Ulangi dari tombol.' });
       return send(res, 200, { key: newKey() });
+    }
+    // Kuota Bypass HD: 3 per perangkat per hari (WIB), dengan batas tambahan per IP
+    if (path === '/api/use') {
+      const k = (u.searchParams.get('k') || '').trim(), d = (u.searchParams.get('d') || '').slice(0, 64);
+      if (!await allowed(k, d)) return send(res, 403, { error: 'Key tidak berlaku. Ambil key baru.' });
+      if (owner(k)) return send(res, 200, { left: 99 });
+      const day = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10), dk = 'use:' + d + ':' + day, ik = 'ip:' + ip + ':' + day;
+      if (u.searchParams.has('peek')) return send(res, 200, { left: Math.max(0, 3 - Number(await redis('GET', dk) || 0)) });
+      const n = await redis('INCR', dk); await redis('EXPIRE', dk, 172800);
+      if (n > 3) return send(res, 429, { error: 'Jatah 3x hari ini sudah habis. Reset jam 00.00 WIB.' });
+      const m = await redis('INCR', ik); await redis('EXPIRE', ik, 172800);
+      if (m > 9) return send(res, 429, { error: 'Jatah jaringan ini sudah habis. Coba lagi besok.' });
+      return send(res, 200, { left: 3 - n });
     }
     if (path === '/api/bypass') return send(res, 200, await bypass(u.searchParams.get('url')));
     if (file) {
