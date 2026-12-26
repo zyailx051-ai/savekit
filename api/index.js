@@ -117,6 +117,20 @@ function validKey(k) {
   const [exp, rnd, sig] = k.split('-');
   return !!sig && sig === mac('key' + exp + '-' + rnd).replace(/[-_]/g, 'x').slice(0, 12) && Date.now() < parseInt(exp, 36);
 }
+// Key bot terikat ke perangkat pertama yang memakainya (perlu Upstash Redis)
+async function claim(key, device) {
+  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (!url) return true;
+  if (!device) return false;
+  const redis = async cmd => {
+    const r = await fetch(url, { method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: JSON.stringify(cmd), signal: AbortSignal.timeout(8000) });
+    if (!r.ok) throw new Error('Database key bermasalah, coba lagi');
+    return (await r.json()).result;
+  };
+  if (await redis(['SET', 'key:' + key, device, 'NX', 'EX', 86400]) === 'OK') return true;
+  return await redis(['GET', 'key:' + key]) === device;
+}
 const hits = new Map(); setInterval(() => hits.clear(), 60000).unref();
 const send = (res, code, o) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)); };
 
@@ -133,10 +147,21 @@ module.exports = async (req, res) => {
       if (!up) { let raw = ''; for await (const c of req) { raw += c; if (raw.length > 1e5) break; } up = JSON.parse(raw); }
       const m = up.message;
       if (!m?.text || m.chat.type !== 'private') return send(res, 200, {});
-      const text = m.text.startsWith('/key')
-        ? 'Key Bypass HD kamu (berlaku 24 jam). Tap untuk menyalin:\n\n<code>' + newKey() + '</code>'
-        : 'Halo! Ini bot resmi SaveKit.\n\nBot ini membagikan key untuk fitur Bypass HD. Tiap key berbeda dan berlaku 24 jam.\n\nTekan tombol /key di bawah, salin key-nya, lalu tempel di web SaveKit.';
-      return send(res, 200, { method: 'sendMessage', chat_id: m.chat.id, text, parse_mode: 'HTML', reply_markup: { keyboard: [[{ text: '/key' }]], resize_keyboard: true, is_persistent: true } });
+      const reply = { chat_id: m.chat.id, parse_mode: 'HTML', reply_markup: { keyboard: [[{ text: '/key' }]], resize_keyboard: true, is_persistent: true } };
+      if (m.text.startsWith('/key')) return send(res, 200, { method: 'sendMessage', ...reply, text: 'Key Bypass HD kamu (berlaku 24 jam). Tap untuk menyalin:\n\n<code>' + newKey() + '</code>' });
+      const web = 'https://' + req.headers.host;
+      return send(res, 200, { method: 'sendPhoto', ...reply, photo: web + '/bot.jpg', caption: `<b>Halo, selamat datang di SaveKit!</b>
+
+Kotak alat buat kamu yang suka bikin konten:
+
+📥 <b>Downloader</b>: simpan video TikTok tanpa watermark, foto slideshow, dan MP3.
+🔗 <b>Bypass Link</b>: cek tujuan asli shortlink.
+🎮 <b>Nick FF</b>: tulis nick di mentahan, atur posisi, ukuran, dan warna.
+🎬 <b>Bypass HD</b>: siapkan video 60 FPS langsung di HP, tanpa diunggah.
+
+Tekan /key buat ambil key Bypass HD (berlaku 24 jam).
+
+Web: ${web}` });
     }
     const ip = (TRUST_PROXY && req.headers['x-forwarded-for']?.split(',').pop().trim()) || req.socket.remoteAddress;
     const file = path === '/api/file', key = ip + file, n = (hits.get(key) || 0) + 1; hits.set(key, n);
@@ -147,7 +172,19 @@ module.exports = async (req, res) => {
     }
     if (path === '/api/key') {
       const keys = (process.env.HD_KEY || '').split(',').map(x => x.trim()).filter(Boolean);
-      return send(res, 200, { ok: (!keys.length && !process.env.TG_SECRET) || keys.includes((u.searchParams.get('k') || '').trim()) || validKey((u.searchParams.get('k') || '').trim()), link: process.env.TG_LINK ? process.env.TG_LINK.split('?')[0] + '?start=web' : '' });
+      const k = (u.searchParams.get('k') || '').trim(), d = (u.searchParams.get('d') || '').slice(0, 64);
+      let ok = (!keys.length && !process.env.TG_SECRET && !process.env.SHORT_LINK) || keys.includes(k);
+      if (!ok && validKey(k)) ok = await claim(k, d);
+      return send(res, 200, { ok, link: process.env.TG_LINK ? process.env.TG_LINK.split('?')[0] + '?start=web' : '' });
+    }
+    // Ambil key lewat shortlink: harus mulai dari tombol di web, tunggu 20 detik, lalu kembali membawa CLAIM_CODE
+    if (path === '/api/short') {
+      const { SHORT_LINK = '', CLAIM_CODE } = process.env, c = u.searchParams.get('c');
+      if (c === null) { const t = Date.now().toString(36); return send(res, 200, { link: CLAIM_CODE ? SHORT_LINK : '', start: t + '.' + mac('start' + t) }); }
+      const start = u.searchParams.get('t') || '', [t, sig] = start.split('.'), age = Date.now() - parseInt(t, 36);
+      if (!CLAIM_CODE || c !== CLAIM_CODE || sig !== mac('start' + t) || !(age > 20000 && age < 18e5)) return send(res, 403, { error: 'Ambil key lewat tombol "Lewati link" di web, lalu selesaikan linknya.' });
+      if (!await claim('s' + start, (u.searchParams.get('d') || '').slice(0, 64))) return send(res, 403, { error: 'Link ini sudah dipakai. Ulangi dari tombol.' });
+      return send(res, 200, { key: newKey() });
     }
     if (path === '/api/bypass') return send(res, 200, await bypass(u.searchParams.get('url')));
     if (file) {
