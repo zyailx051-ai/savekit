@@ -195,6 +195,8 @@ $('sl').onclick=async()=>{try{const j=await short('');localStorage.setItem('hdst
 const claimCode=new URLSearchParams(location.search).get('claim');
 if(claimCode){history.replaceState(null,'',location.pathname);document.querySelector('[data-t="t2"]').click();
 let t='';try{t=localStorage.getItem('hdstart')||''}catch{}
-short('?c='+encodeURIComponent(claimCode)+'&t='+encodeURIComponent(t)+'&d='+dev).then(j=>{$('key').value=j.key;unlock(j.key,true)}).catch(e=>$('km').textContent=e.message)}
+short('?c='+encodeURIComponent(claimCode)+'&t='+encodeURIComponent(t)+'&d='+dev).then(async j=>{$('key').value=j.key;await unlock(j.key,true);const box=el('div');box.className='box';const b=el('button','Salin key');b.className='m';
+b.onclick=()=>navigator.clipboard.writeText(j.key).then(()=>b.textContent='Tersalin').catch(()=>b.textContent='Tekan lama key untuk menyalin');
+box.append(el('h3','Key kamu (berlaku 24 jam)'),el('p',j.key),b);$('gate').after(box)}).catch(e=>$('km').textContent=e.message)}
 else unlock(saved);
 </script></html>
