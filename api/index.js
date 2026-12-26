@@ -133,6 +133,46 @@ async function claim(key, device, canBind = true) {
 }
 const owner = k => (process.env.HD_KEY || '').split(',').map(x => x.trim()).filter(Boolean).includes(k);
 const allowed = async (k, d) => owner(k) || (validKey(k) && claim(k, d, Date.now() < parseInt(k.split('-')[0], 36)));
+// Kuis bot: soal aktif dan poin disimpan di Redis. [poin, soal, jawaban yang diterima]
+const kb = rows => ({ keyboard: rows.map(r => r.map(text => ({ text }))), resize_keyboard: true, is_persistent: true });
+const MENU = [['/kuis', '/poin'], ['/key']];
+const CAPS = 'Malaysia=Kuala Lumpur,Thailand=Bangkok,Vietnam=Hanoi,Filipina=Manila,Kamboja=Phnom Penh,Laos=Vientiane,Myanmar=Naypyidaw,Brunei=Bandar Seri Begawan,Timor Leste=Dili,Jepang=Tokyo,Korea Selatan=Seoul,Korea Utara=Pyongyang,Tiongkok=Beijing,Mongolia=Ulan Bator|Ulaanbaatar,India=New Delhi,Pakistan=Islamabad,Bangladesh=Dhaka,Nepal=Kathmandu,Bhutan=Thimphu,Maladewa=Male,Afganistan=Kabul,Iran=Teheran|Tehran,Irak=Baghdad,Suriah=Damaskus,Lebanon=Beirut,Yordania=Amman,Arab Saudi=Riyadh,Yaman=Sanaa,Oman=Muscat|Muskat,Uni Emirat Arab=Abu Dhabi,Qatar=Doha,Bahrain=Manama,Turki=Ankara,Uzbekistan=Tashkent,Azerbaijan=Baku,Georgia=Tbilisi,Armenia=Yerevan,Mesir=Kairo|Cairo,Libya=Tripoli,Tunisia=Tunis,Aljazair=Algiers|Aljir,Maroko=Rabat,Sudan=Khartoum,Etiopia=Addis Ababa,Kenya=Nairobi,Uganda=Kampala,Rwanda=Kigali,Somalia=Mogadishu,Senegal=Dakar,Mali=Bamako,Ghana=Accra,Nigeria=Abuja,Kamerun=Yaounde,Angola=Luanda,Zambia=Lusaka,Zimbabwe=Harare,Mozambik=Maputo,Madagaskar=Antananarivo,Namibia=Windhoek,Botswana=Gaborone,Inggris=London,Irlandia=Dublin,Prancis=Paris,Jerman=Berlin,Italia=Roma|Rome,Spanyol=Madrid,Portugal=Lisbon|Lisabon,Belgia=Brussel|Brussels,Austria=Wina|Vienna,Polandia=Warsawa,Ceko=Praha,Slovakia=Bratislava,Hungaria=Budapest,Rumania=Bukares|Bucharest,Bulgaria=Sofia,Serbia=Beograd|Belgrade,Kroasia=Zagreb,Slovenia=Ljubljana,Albania=Tirana,Yunani=Athena,Denmark=Kopenhagen|Copenhagen,Norwegia=Oslo,Swedia=Stockholm,Finlandia=Helsinki,Islandia=Reykjavik,Estonia=Tallinn,Latvia=Riga,Lituania=Vilnius,Belarus=Minsk,Ukraina=Kyiv|Kiev,Rusia=Moskow|Moscow,Kanada=Ottawa,Meksiko=Mexico City,Kuba=Havana,Peru=Lima,Cile=Santiago,Argentina=Buenos Aires,Brasil=Brasilia,Kolombia=Bogota,Ekuador=Quito'.split(',').map(x => x.split('='));
+const PAIRS = []; for (let i = 3; i <= 30; i++) for (let j = i; j <= 30; j++) PAIRS.push([i, j]);
+const TOTAL = 1500;
+// 200 soal ibu kota + 1300 soal hitungan; nomor soal selalu menghasilkan soal yang sama
+function soal(n) {
+  if (n < 200) {
+    const [country, cap] = CAPS[n % 100];
+    return n < 100 ? [20, 'Apa ibu kota ' + country + '?', cap.toLowerCase().split('|')] : [30, cap.split('|')[0] + ' adalah ibu kota negara apa?', [country.toLowerCase()]];
+  }
+  const m = n - 200, q = m >> 2, type = m % 4;
+  const make = (point, text, ans) => [point, 'Berapa ' + text + '?', [String(ans)], true];
+  if (type === 0) { const a = 12 + q, b = 7 + q * 7 % 50; return make(10, a + ' + ' + b, a + b); }
+  if (type === 1) { const a = 60 + q, b = 3 + q * 5 % 47; return make(10, a + ' - ' + b, a - b); }
+  if (type === 2) { const [a, b] = PAIRS[q]; return make(20, a + ' x ' + b, a * b); }
+  const d = 3 + q % 17, r = 4 + Math.floor(q / 17); return make(30, d * r + ' : ' + d, r);
+}
+async function game(t, id) {
+  const msg = text => ({ method: 'sendMessage', text, reply_markup: kb(MENU) });
+  const cmd = t.split(/[ @]/)[0], qk = 'quiz:' + id, sk = 'score:' + id;
+  if (cmd === '/poin') return msg('Total poin kamu: ' + (await redis('GET', sk) || 0));
+  if (cmd === '/kuis') {
+    // Tiap chat melewati semua 1500 soal dulu sebelum ada yang terulang
+    const n = await redis('INCR', 'n:' + id), i = (Math.abs(id) + n * 1009) % TOTAL, [point, text] = soal(i);
+    await redis('SET', qk, i + ':' + Date.now(), 'EX', 3600);
+    return msg('KUIS ' + ((n - 1) % TOTAL + 1) + '/' + TOTAL + ' (' + point + ' poin)\n\n' + text + '\n\nWaktu 60 detik. Ketik jawabanmu!');
+  }
+  if (t.startsWith('/')) return null;
+  const cur = await redis('GET', qk);
+  if (!cur) return null;
+  const [i, start] = cur.split(':').map(Number), [point, , keys, numeric] = soal(i);
+  if (Date.now() - start > 60000) { await redis('DEL', qk); return msg('Waktu habis! Jawabannya: ' + keys[0] + '.\n\nKetik /kuis buat main lagi.'); }
+  const words = t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const nums = words.match(/\d+/g) || [];
+  if (words.split(' ').length > 6 || !(numeric ? nums.length === 1 && nums[0] === keys[0] : keys.some(k => (' ' + words + ' ').includes(' ' + k + ' ')))) return msg('Belum tepat, coba lagi! Sisa ' + Math.ceil((60000 - (Date.now() - start)) / 1000) + ' detik.');
+  if (await redis('DEL', qk) !== 1) return msg('Soal ini sudah terjawab. Ketik /kuis.');
+  return msg('Benar! +' + point + ' poin. Total: ' + await redis('INCRBY', sk, point) + '\n\nKetik /kuis buat soal berikutnya.');
+}
 const hits = new Map(); setInterval(() => hits.clear(), 60000).unref();
 const send = (res, code, o) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)); };
 
@@ -149,7 +189,9 @@ module.exports = async (req, res) => {
       if (!up) { let raw = ''; for await (const c of req) { raw += c; if (raw.length > 1e5) break; } up = JSON.parse(raw); }
       const m = up.message;
       if (!m?.text || m.chat.type !== 'private') return send(res, 200, {});
-      const reply = { chat_id: m.chat.id, parse_mode: 'HTML', reply_markup: { keyboard: [[{ text: '/key' }]], resize_keyboard: true, is_persistent: true } };
+      const g = await game(m.text, m.chat.id);
+      if (g) return send(res, 200, { chat_id: m.chat.id, ...g });
+      const reply = { chat_id: m.chat.id, parse_mode: 'HTML', reply_markup: kb(MENU) };
       if (m.text.startsWith('/key')) return send(res, 200, { method: 'sendMessage', ...reply, text: 'Key Bypass HD kamu (permanen untuk 1 HP, aktifkan dalam 24 jam). Tap untuk menyalin:\n\n<code>' + newKey() + '</code>' });
       const web = 'https://' + req.headers.host;
       return send(res, 200, { method: 'sendPhoto', ...reply, photo: web + '/bot.jpg', caption: `<b>Halo, selamat datang di SaveKit!</b>
@@ -160,6 +202,8 @@ Kotak alat buat kamu yang suka bikin konten:
 🔗 <b>Bypass Link</b>: cek tujuan asli shortlink.
 🎮 <b>Nick FF</b>: tulis nick di mentahan, atur posisi, ukuran, dan warna.
 🎬 <b>Bypass HD</b>: siapkan video 60 FPS langsung di HP, tanpa diunggah.
+
+🧠 <b>Kuis</b>: ketik /kuis, jawab dalam 60 detik, kumpulin poin.
 
 Tekan /key buat ambil key Bypass HD (permanen, 3x proses per hari).
 
