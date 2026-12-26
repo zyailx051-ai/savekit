@@ -178,7 +178,7 @@ module.exports = async (req, res) => {
     // Ambil key lewat shortlink: harus mulai dari tombol di web, tunggu 20 detik, lalu kembali membawa CLAIM_CODE
     if (path === '/api/short') {
       const { SHORT_LINK = '', CLAIM_CODE } = process.env, c = u.searchParams.get('c');
-      if (c === null) { const t = Date.now().toString(36); return send(res, 200, { link: CLAIM_CODE ? SHORT_LINK : '', donate: process.env.DONATE_LINK || '', start: t + '.' + mac('start' + t) }); }
+      if (c === null) { const t = Date.now().toString(36); return send(res, 200, { link: CLAIM_CODE ? SHORT_LINK : '', donate: process.env.DONATE_LINK || '', wa: (process.env.WA_NUMBER || '').replace(/\D/g, '').replace(/^0/, '62'), price: process.env.AM_PRICE || '', start: t + '.' + mac('start' + t) }); }
       const start = u.searchParams.get('t') || '', [t, sig] = start.split('.'), age = Date.now() - parseInt(t, 36);
       if (!CLAIM_CODE || c !== CLAIM_CODE || sig !== mac('start' + t) || !(age > 20000 && age < 18e5)) return send(res, 403, { error: 'Ambil key lewat tombol "Lewati link" di web, lalu selesaikan linknya.' });
       if (!await claim('s' + start, (u.searchParams.get('d') || '').slice(0, 64))) return send(res, 403, { error: 'Link ini sudah dipakai. Ulangi dari tombol.' });
