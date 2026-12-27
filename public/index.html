@@ -120,6 +120,8 @@ details:nth-of-type(2){animation-delay:-1.3s}details:nth-of-type(3){animation-de
 :root[data-light] :is(#fbtn,#run){color:#10131a}#fpv{display:block}
 #pgo{margin-top:20px}#pbar{margin-top:14px}.cbar{grid-template-columns:1fr 1fr}.cbar button{min-height:38px!important;font-size:12px}
 #cbox{position:relative;margin:0 auto;overflow:hidden;border-radius:14px}#cbox img{display:block;width:100%;height:auto;max-height:none;margin:0;border-radius:0;transition:transform .2s}#cbox.z img{transform:scale(3)}#cw{position:absolute;inset:0}#cl{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--a);box-shadow:0 0 6px #000}#cl::after{content:'';position:absolute;top:50%;left:-13px;width:28px;height:28px;margin-top:-14px;border-radius:50%;background:var(--a)}#cbox #cr{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;touch-action:pan-y}
+.pbox{margin-top:18px;padding:18px 20px 22px;text-align:center;border:2px solid var(--a);border-radius:30px;background:radial-gradient(circle at 10% 20%,#ffffff44 0 7px,transparent 9px),radial-gradient(circle at 90% 18%,#5ff0dc55 0 16px,transparent 18px),radial-gradient(circle at 94% 80%,#6fd3ff55 0 9px,transparent 11px),#5ff0dc18;box-shadow:0 8px 22px #0005;animation:melayang 4s ease-in-out infinite}
+.pbox h3{font-size:20px;margin:4px 0}.pbox small{display:block;color:var(--mute)}.pbox a.dl{background:var(--a);color:#10131a;font-weight:800;justify-content:center;margin-top:12px;min-height:56px}
 </style>
 <main><header><img class="brand" src="/logo.png" alt="SaveKit"><button type="button" id="setbtn" aria-label="Pengaturan tampilan" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M14 4v6M6 14v6"/></svg></button></header>
 <div id="set" class="box" hidden><h3>Warna tombol</h3><div class="sw" id="cols"></div><h3>Latar belakang</h3><div class="sw" id="bgs"></div></div>
@@ -342,14 +344,18 @@ $('cbtn').onclick=()=>compare($('cr').hidden);$('cr').oninput=slide;
 $('czm').onclick=()=>{const z=$('cbox').classList.toggle('z');$('czm').textContent=z?'Zoom normal':'Zoom 3x'};
 $('pgo').onclick=async()=>{const b=$('pgo'),bar=$('pbar'),out=$('pr');b.disabled=true;out.replaceChildren();bar.hidden=false;bar.value=.05;$('pm').textContent='Membaca deskripsi...';
 const url=encodeURIComponent($('pu').value.trim()),get=async q=>{const r=await fetch('/api/preset?url='+url+q),j=await r.json();if(!r.ok)throw Error(j.error);return j};
-const links=new Map(),mentions=[];let desc='',n=0,err='';
+const links=new Map(),mentions=[];let desc='',n=0,err='';const threads=[],wait=()=>new Promise(r=>setTimeout(r,1100)),add=j=>j.links.forEach(l=>links.set(l.url,l));
 try{const first=await get('');desc=first.desc;first.links.forEach(l=>links.set(l.url,l));let cur=0;
 try{for(let i=0;i<5;i++){bar.value=(i+1)/6;$('pm').textContent=`Membaca komentar, halaman ${i+1}...`;await new Promise(r=>setTimeout(r,1100));
-const j=await get('&cursor='+cur);n+=j.count;j.links.forEach(l=>links.set(l.url,l));mentions.push(...j.mentions);if(!j.more)break;cur=j.next}}catch(e){err=e.message}
+const j=await get('&cursor='+cur+'&author='+encodeURIComponent(first.user));n+=j.count;threads.push(...j.threads);j.links.forEach(l=>links.set(l.url,l));mentions.push(...j.mentions);if(!j.more)break;cur=j.next}
+for(const t of threads.sort((a,b)=>b.score-a.score).slice(0,4)){$('pm').textContent='Membaca balasan komentar...';await wait();add(await get('&reply='+t.id+'&vid='+first.vid))}
+if(first.user){$('pm').textContent='Membaca bio pembuat...';await wait();add(await get('&user='+encodeURIComponent(first.user)))}}catch(e){err=e.message}
 bar.value=1;$('pm').textContent=(links.size?`Ketemu ${links.size} link.`:'Tidak ada link yang terbaca.')+` Komentar dibaca: ${n}.`+(err?' '+err:'');
 const box=(title,text)=>{const d=el('div');d.className='box';d.append(el('h3',title),el('p',text));out.append(d);return d};
-for(const l of links.values()){const d=box(l.kind,l.url),a=el('a','Buka'),c=el('button','Salin');a.className='dl';a.href=l.url;a.target='_blank';a.rel='noopener noreferrer';c.className='m';
-c.onclick=()=>navigator.clipboard.writeText(l.url).then(()=>c.textContent='Tersalin');d.append(el('small','Dari '+l.from),a,c)}
+const act={am:'Buka di Alight Motion',xml:'Download / buka XML',wa:'Cek saluran',file:'Buka file',link:'Buka link'};
+for(const l of links.values()){const d=el('div'),a=el('a',act[l.type]),c=el('button','Salin link');d.className='pbox';a.className='dl';a.href=l.url;a.target='_blank';a.rel='noopener noreferrer';c.className='m';
+c.onclick=()=>navigator.clipboard.writeText(l.url).then(()=>c.textContent='Tersalin');d.append(el('h3',l.kind),el('small','Dari '+l.from),a,c);
+if(l.type==='xml')d.append(el('small','Setelah diunduh, tap file .xml lalu buka dengan Alight Motion.'));out.append(d)}
 if(mentions.length)box('Komentar yang menyebut preset',mentions.slice(0,8).join(' | '));
 if(desc)box('Deskripsi video',desc)}catch(e){$('pm').textContent=e.message}bar.hidden=true;b.disabled=false};
 </script></html>
