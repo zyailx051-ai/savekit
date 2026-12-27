@@ -104,11 +104,23 @@ nav{gap:16px!important;margin:20px 0!important}section{padding-bottom:22px}secti
 .opt{display:flex!important;align-items:center;gap:10px;margin-top:10px!important}.opt>span{width:48px;font-size:13px}.opt select{flex:1;min-width:0;margin:0!important;min-height:40px!important}
 .dot{width:36px;height:36px;min-height:36px;padding:0;border:2px solid var(--line);border-radius:50%;flex:none}#nk #co{width:44px;height:36px;min-height:0;margin:0 0 0 auto;padding:2px;border-radius:10px;flex:none}
 #sh{margin-top:10px}#mk{margin-top:12px}
+.inrow{display:flex;gap:8px;align-items:center}.inrow input{flex:1;min-width:0}.inrow .tp{flex:none;width:auto;min-height:40px;padding:6px 12px;font-size:12px}.tp svg{display:none}#f .row{grid-template-columns:1fr}#pr p{overflow-wrap:anywhere}
+#fbtn,#run{width:100%;grid-column:1/-1;min-height:76px;background:var(--a);color:#10131a;font-weight:800;border:0;box-shadow:inset 0 6px 10px #ffffff88,inset 0 -8px 14px #0a6a7a55,0 10px 22px #5ff0dc44;animation:blob 4s ease-in-out infinite!important}
+@keyframes blob{0%,100%{border-radius:46% 54% 42% 58%/62% 48% 52% 38%}33%{border-radius:58% 42% 55% 45%/45% 62% 38% 55%;transform:scale(1.02,.97)}66%{border-radius:40% 60% 48% 52%/55% 40% 60% 45%;transform:scale(.98,1.03)}}
+#flock .m,#flock .dl,#flock input{margin-top:10px}#flock input{text-align:center}
+details{position:relative;margin:16px 0;padding:0 20px;border:1.5px solid var(--a);background:radial-gradient(ellipse 30% 40% at 14% 18%,#ffffff40,transparent 70%),linear-gradient(140deg,#5ff0dc22,#6fd3ff14);box-shadow:inset 0 -6px 14px #6fd3ff22,0 8px 18px #0004;animation:goyang 5s ease-in-out infinite}
+details:nth-of-type(2){animation-delay:-1.7s}details:nth-of-type(3){animation-delay:-3.4s}
+details::before,details::after{content:'';position:absolute;border-radius:50%;border:1.5px solid var(--a);width:14px;height:14px;right:-4px;top:-8px;animation:ngambang 2.4s ease-in-out infinite;pointer-events:none}details::before{width:8px;height:8px;left:6px;right:auto;top:auto;bottom:-6px;animation-delay:-1.2s}
+details[open]{border-radius:30px!important;animation:none}
+@keyframes goyang{0%,100%{border-radius:44% 56% 40% 60%/60% 45% 55% 40%;translate:0 0;rotate:-.6deg}33%{border-radius:58% 42% 54% 46%/42% 60% 40% 58%;translate:3px -5px;rotate:.8deg}66%{border-radius:40% 60% 48% 52%/55% 38% 62% 45%;translate:-3px 2px;rotate:-.3deg}}
+details,details[open]{border-radius:18px!important;rotate:none!important;margin:12px 0;animation:melayang 4s ease-in-out infinite}details[open]{animation:none}
+details:nth-of-type(2){animation-delay:-1.3s}details:nth-of-type(3){animation-delay:-2.6s}details::before,details::after{display:none}
+@keyframes melayang{50%{translate:0 -4px}}
 </style>
 <main><header><img class="brand" src="/logo.png" alt="SaveKit"><button type="button" id="setbtn" aria-label="Pengaturan tampilan" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M14 4v6M6 14v6"/></svg></button></header>
 <div id="set" class="box" hidden><h3>Warna tombol</h3><div class="sw" id="cols"></div><h3>Latar belakang</h3><div class="sw" id="bgs"></div></div>
 <h2 class="hero">Simpan, cek, dan siapkan kontenmu</h2><p>SaveKit adalah kotak alat untuk kreator: mengunduh video dan foto, membuka tujuan asli shortlink, dan menyiapkan video sebelum diunggah ke TikTok. Tanpa daftar akun.</p>
-<nav><button data-t="t1" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg>Downloader<small>Video, foto, MP3</small></button><button data-t="t3" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1m2 4a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>Bypass Link<small>Cek tujuan asli</small></button><button data-t="t4" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16m-4 0h8"/></svg>Nick FF<small>Tulis di mentahan</small></button><button data-t="t2" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM10 9l5 3-5 3z"/></svg>Bypass HD<small>Siapkan 60 FPS</small></button><button data-t="t5" id="n5" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/></svg>Beli AM<small>Rp159.000 / tahun</small></button></nav><section id="t1"><h2>Downloader</h2><div class="chips"><span>Tanpa watermark</span><span>Foto slideshow</span><span>MP3</span></div><p>Tempel link video atau foto, lalu pilih format.</p>
+<nav><button data-t="t1" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg>Downloader<small>Video, foto, MP3</small></button><button data-t="t3" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1m2 4a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>Bypass Link<small>Cek tujuan asli</small></button><button data-t="t4" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16m-4 0h8"/></svg>Nick FF<small>Tulis di mentahan</small></button><button data-t="t2" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM10 9l5 3-5 3z"/></svg>Bypass HD<small>Siapkan 60 FPS</small></button><button data-t="t5" id="n5" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/></svg>Beli AM<small>Rp159.000 / tahun</small></button><button data-t="t6" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01"/></svg>Foto HD<small>Perjelas foto</small></button><button data-t="t7" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg>Cari Preset<small>Dari link TikTok</small></button></nav><section id="t1"><h2>Downloader</h2><div class="chips"><span>Tanpa watermark</span><span>Foto slideshow</span><span>MP3</span></div><p>Tempel link video atau foto, lalu pilih format.</p>
 <form id="f"><input id="url" type="url" required placeholder="https://" aria-label="Link"><p id="plat" hidden></p>
 <div class="row"><button type="button" id="paste"><svg viewBox="0 0 24 24"><path d="M9 4h6v3H9zM9 5H5v16h14V5h-4"/></svg>Tempel</button>
 <button id="go"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Cek link</button></div></form>
@@ -134,6 +146,11 @@ nav{gap:16px!important;margin:20px 0!important}section{padding-bottom:22px}secti
 <div id="rv" hidden><button class="m" id="bk">&#8592; Kembali edit</button><img id="res" alt="Hasil"><button id="dl4" class="m go">Download</button></div></section>
 <section id="t5" hidden><h2>Beli AM Premium</h2><p>Alight Motion Premium, diaktifkan manual oleh admin lewat langganan resmi.</p><p id="amp" class="price">Rp159.000 / 1 tahun</p>
 <div class="box"><h3>Cara pesan</h3><ul><li>Tap Pesan lewat WhatsApp.</li><li>Tanyakan paket, harga, dan masa aktif.</li><li>Bayar setelah detailnya jelas, lalu tunggu diproses admin.</li><li>Jangan kirim password atau kode OTP ke siapa pun.</li></ul></div><p id="amoff">Pemesanan belum dibuka.</p><div id="amon" hidden><label for="sw">Geser ke kanan untuk pesan</label><input type="range" id="sw" min="0" max="100" value="0"><a class="dl" id="am" hidden target="_blank" rel="noopener">Pesan lewat WhatsApp</a></div></section>
+<section id="t6" hidden><h2>Foto HD</h2><p>Perbesar sampai 2x dan pertajam foto, diproses di HP. Detail yang sudah hilang tidak bisa dikembalikan.</p>
+<div id="flock"><p>Fitur ini memakai key yang sama dengan Bypass HD.</p><button class="m" id="fsl" type="button" hidden>Lewat link</button><a class="dl" id="ftg" target="_blank" rel="noopener" hidden>Lewat Telegram</a><input id="fk" placeholder="Masukkan key" autocomplete="off"><button class="m go" id="fkey" type="button">Buka fitur</button><p id="fkm" role="alert"></p></div>
+<div id="fopen" hidden><input type="file" id="ff_in" accept="image/*" hidden><button class="m bub" id="fbtn" type="button">Upload foto</button><p id="fmsg" role="status"></p><img id="fimg" alt="Hasil Foto HD" hidden><a class="dl" id="fdl" download="savekit-hd.jpg" hidden>Download</a></div></section>
+<section id="t7" hidden><h2>Cari Preset</h2><p>Cari link preset 5 MB atau XML yang tertulis di deskripsi atau komentar video TikTok.</p>
+<div class="inrow"><input id="pu" type="url" placeholder="Link TikTok" aria-label="Link TikTok"><button type="button" class="tp" id="pp">Tempel</button></div><button class="m go" id="pgo" type="button">Cari preset</button><p id="pm" role="status"></p><div id="pr"></div></section>
 <section id="t2" class="locked" hidden><h2>Bypass HD</h2><div id="gate" class="box"><h3>Fitur terkunci</h3><p>1. Pilih cara ambil key.<br>2. Tempel di bawah, lalu buka fitur.</p><div id="opts"><a class="dl" id="tg" target="_blank" rel="noopener" hidden>Lewat Telegram</a><button type="button" id="sl" hidden>Lewat link</button></div><div class="row"><input id="key" placeholder="Masukkan key" autocomplete="off"></div><button id="unlock" class="m go">Buka fitur</button><p id="km" role="alert"></p></div><div class="chips"><span>Di HP kamu</span><span>Tanpa upload</span><span>60 FPS</span></div><p>Video diproses di HP kamu dan tidak diunggah.</p>
 <input id="file" type="file" accept="video/*" hidden><div id="stage"><video id="pv" controls playsinline hidden></video></div><p id="quota"></p><p id="info"></p><button id="change" class="m" hidden>Ganti video</button>
 <div id="modes"><button class="m" data-m="1" aria-pressed="true">Ultra / Max Original<em>Kualitas asli</em><small>Kualitas asli dipertahankan. Cocok untuk video yang sudah jernih.</small></button>
@@ -288,4 +305,35 @@ c.append(el('h3','Key kamu sudah jadi!'),el('p',key),b,el('small','Salin, ketuk 
 for(let i=0;i<14;i++){const g=el('i');g.style.cssText=`left:${(i*37)%96}%;--s:${18+(i*23)%50}px;animation-duration:${5+i%5}s;animation-delay:-${i*1.3}s`;o.append(g)}
 b.onclick=e=>{e.stopPropagation();navigator.clipboard.writeText(key).then(()=>b.textContent='\u2713 Tersalin').catch(()=>b.textContent='Tekan lama key untuk menyalin')};
 let held=false;c.querySelector('p').oncontextmenu=()=>held=true;o.onclick=()=>{if(held){held=false;return}o.remove()};document.body.append(o)}
+const wrap=el('div');wrap.className='inrow';$('url').before(wrap);$('paste').className='tp';wrap.append($('url'),$('paste'));
+const unlocked=()=>!$('t2').classList.contains('locked');
+function gateFoto(){$('flock').hidden=unlocked();$('fopen').hidden=!unlocked()}
+new MutationObserver(gateFoto).observe($('t2'),{attributes:true,attributeFilter:['class']});gateFoto();
+$('fkey').onclick=()=>unlock($('fk').value.trim(),true);
+function mirror(){$('fsl').hidden=$('sl').hidden;$('ftg').hidden=$('tg').hidden;$('ftg').href=$('tg').href;$('fkm').textContent=$('km').textContent}
+new MutationObserver(mirror).observe($('gate'),{subtree:true,attributes:true,childList:true,characterData:true});mirror();
+const from=v=>{try{localStorage.setItem('hdfrom',v)}catch{}};
+$('sl').addEventListener('click',()=>from(''));$('fsl').onclick=()=>{$('sl').click();from('t6')};
+try{if(claimCode&&localStorage.getItem('hdfrom')==='t6')document.querySelector('[data-t="t6"]').click()}catch{}
+document.querySelectorAll('details').forEach(d=>d.querySelector('summary').addEventListener('click',()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+d.animate([{transform:'scale(1)',opacity:1},{transform:'scale(1.12)',opacity:0,offset:.35},{transform:'scale(.6)',opacity:0,offset:.45},{transform:'scale(1.05)',opacity:1,offset:.8},{transform:'scale(1)',opacity:1}],{duration:560,easing:'ease-out'})}));
+async function fq(peek){const r=await fetch('/api/use?f=foto&k='+encodeURIComponent(hdKey)+'&d='+dev+peek),j=await r.json();if(!r.ok)throw Error(j.error);return j.left}
+$('fbtn').onclick=()=>{$('ff_in').value='';$('ff_in').click()};
+$('ff_in').onchange=async()=>{const f=$('ff_in').files[0];if(!f)return;$('fbtn').disabled=true;$('fimg').hidden=$('fdl').hidden=true;
+try{if(await fq('&peek=1')<1)throw Error('Jatah Foto HD hari ini habis. Reset 00.00 WIB.');$('fmsg').textContent='Memproses foto...';
+const src=await createImageBitmap(f),k=Math.min(2,3072/Math.max(src.width,src.height)),c=el('canvas'),x=c.getContext('2d',{willReadFrequently:true});
+c.width=Math.round(src.width*k);c.height=Math.round(src.height*k);x.imageSmoothingQuality='high';x.drawImage(src,0,0,c.width,c.height);await new Promise(r=>setTimeout(r,50));
+const img=x.getImageData(0,0,c.width,c.height),d=img.data,o=d.slice(),w=c.width*4;
+for(let y=1;y<c.height-1;y++)for(let i=y*w+4;i<(y+1)*w-4;i++){if(i%4===3)continue;const v=o[i]+.35*(4*o[i]-o[i-4]-o[i+4]-o[i-w]-o[i+w]);d[i]=(v-128)*1.06+128}
+x.putImageData(img,0,0);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.95));if(!blob)throw Error('Memori HP tidak cukup.');
+const left=await fq('');$('fimg').src=$('fdl').href=URL.createObjectURL(blob);$('fimg').hidden=$('fdl').hidden=false;$('fmsg').textContent=`Selesai: ${c.width}x${c.height}.`+(left>3?'':` Sisa hari ini ${left} dari 3.`)}
+catch(e){$('fmsg').textContent=e.message||'Foto gagal diproses.'}$('fbtn').disabled=false};
+$('pp').onclick=async()=>{try{$('pu').value=(await navigator.clipboard.readText()).trim()}catch{$('pm').textContent='Tekan lama kolom link, lalu pilih Tempel.'}};
+$('pgo').onclick=async()=>{const b=$('pgo');b.disabled=true;$('pr').replaceChildren();$('pm').textContent='Mencari...';
+try{const r=await fetch('/api/preset?url='+encodeURIComponent($('pu').value.trim())),j=await r.json();if(!r.ok)throw Error(j.error);
+$('pm').textContent=j.links.length?`Ketemu ${j.links.length} link.`:'Tidak ada link preset yang tertulis'+(j.commentsRead?' di deskripsi atau komentar.':' di deskripsi (komentar tidak bisa dibaca).');
+for(const l of j.links){const d=el('div'),a=el('a','Buka'),c=el('button','Salin');d.className='box';a.className='dl';a.href=l.url;a.target='_blank';a.rel='noopener noreferrer';c.className='m';
+c.onclick=()=>navigator.clipboard.writeText(l.url).then(()=>c.textContent='Tersalin');d.append(el('h3',l.kind),el('p',l.url),el('small','Dari '+l.from),a,c);$('pr').append(d)}
+if(j.desc){const d=el('div');d.className='box';d.append(el('h3','Deskripsi video'),el('p',j.desc));$('pr').append(d)}}
+catch(e){$('pm').textContent=e.message}b.disabled=false};
 </script></html>
