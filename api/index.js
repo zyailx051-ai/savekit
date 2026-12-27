@@ -131,7 +131,13 @@ async function claim(key, device, canBind = true) {
   if (canBind && await redis('SET', 'key:' + key, device, 'NX') === 'OK') return true;
   return await redis('GET', 'key:' + key) === device;
 }
-const owner = k => (process.env.HD_KEY || '').split(',').map(x => x.trim()).filter(Boolean).includes(k);
+const adminKey = w => { const k = process.env['ADMIN' + w + '_KEY'] || ''; return k.length >= 12 ? k : ''; };
+const owner = k => !!k && [...(process.env.HD_KEY || '').split(',').map(x => x.trim()), adminKey(1), adminKey(2)].includes(k);
+// Statistik harian (WIB). Kegagalan database tidak boleh mengganggu fitur
+const dayKey = (back = 0) => new Date(Date.now() + 7 * 36e5 - back * 864e5).toISOString().slice(0, 10);
+const stat = k => redis('HINCRBY', 'st:' + dayKey(), k, 1).then(() => redis('EXPIRE', 'st:' + dayKey(), 2592000)).catch(() => {});
+const note = m => redis('LPUSH', 'errs', new Date(Date.now() + 7 * 36e5).toISOString().slice(5, 16).replace('T', ' ') + ' ' + String(m).slice(0, 160)).then(() => redis('LTRIM', 'errs', 0, 29)).catch(() => {});
+const same = (a, b) => crypto.timingSafeEqual(Buffer.from(mac(a)), Buffer.from(mac(b)));
 const allowed = async (k, d) => owner(k) || (validKey(k) && claim(k, d, Date.now() < parseInt(k.split('-')[0], 36)));
 const hits = new Map(); setInterval(() => hits.clear(), 60000).unref();
 const send = (res, code, o) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)); };
@@ -164,8 +170,38 @@ module.exports = async (req, res) => {
       return send(res, 200, { method: 'sendPhoto', photo, chat_id: m.chat.id, caption: 'Ketik /start untuk ambil key.\nType /start to get a key.', reply_markup: { remove_keyboard: true } });
     }
     const ip = (TRUST_PROXY && req.headers['x-forwarded-for']?.split(',').pop().trim()) || req.socket.remoteAddress;
-    const file = path === '/api/file', key = ip + file, n = (hits.get(key) || 0) + 1; hits.set(key, n);
+    const file = path === '/api/file' || path === '/api/preset', key = ip + file, n = (hits.get(key) || 0) + 1; hits.set(key, n);
+    if (n === (file ? 121 : 21)) await stat('kena_limit');
     if (n > (file ? 120 : 20)) return send(res, 429, { error: 'Terlalu banyak permintaan. Coba lagi 1 menit.' });
+    if (path === '/api/visit') {
+      await stat('kunjungan');
+      await redis('PFADD', 'uv:' + dayKey(), mac(ip).slice(0, 16)).then(() => redis('EXPIRE', 'uv:' + dayKey(), 2592000)).catch(() => {});
+      return send(res, 200, {});
+    }
+    if (path === '/api/bug') { await stat('bug_browser'); await note('browser: ' + (u.searchParams.get('m') || '')); return send(res, 200, {}); }
+    if (path === '/api/login') {
+      const w = u.searchParams.get('who') === '2' ? 2 : 1, key = String(req.headers['x-admin-key'] || ''), bad = 'bad:' + ip + ':' + dayKey();
+      if (Number(await redis('GET', bad) || 0) >= 10) return send(res, 429, { error: 'Terlalu banyak percobaan. Dikunci sampai besok.' });
+      if (!adminKey(w) || !same(key, adminKey(w))) {
+        await redis('INCR', bad); await redis('EXPIRE', bad, 86400); await stat('login_gagal');
+        return send(res, 403, { error: 'Key admin salah atau belum diatur (minimal 12 karakter).' });
+      }
+      const d = w + '.' + (Date.now() + 432e5);
+      return send(res, 200, { token: d + '.' + mac('adm' + d + adminKey(w)) });
+    }
+    if (path === '/api/admin') {
+      const [w, exp, sig] = String(req.headers['x-admin-token'] || '').split('.');
+      if (!adminKey(w) || !(Date.now() < exp) || sig !== mac('adm' + w + '.' + exp + adminKey(w))) return send(res, 401, { error: 'Sesi habis, login lagi.' });
+      const days = [];
+      for (let i = 0; i < 7; i++) {
+        const flat = await redis('HGETALL', 'st:' + dayKey(i)) || [], o = { tanggal: dayKey(i).slice(5), unik: await redis('PFCOUNT', 'uv:' + dayKey(i)) };
+        for (let j = 0; j < flat.length; j += 2) o[flat[j]] = Number(flat[j + 1]);
+        days.push(o);
+      }
+      const tikwm = await fetch('https://www.tikwm.com/', { signal: AbortSignal.timeout(6000) }).then(r => r.status < 500, () => false);
+      const checks = { 'Database': true, 'TikWM bisa dihubungi': tikwm, 'SIGN_SECRET 32+ karakter': String(SECRET).length >= 32, 'Webhook bot diamankan': !!process.env.TG_SECRET, 'Link iklan diatur': !!(process.env.SHORT_LINK && process.env.CLAIM_CODE) };
+      return send(res, 200, { days, checks, errors: await redis('LRANGE', 'errs', 0, 29) });
+    }
     if (path === '/api/info') {
       const t = checkUrl(u.searchParams.get('url'));
       return send(res, 200, await (/(^|\.)tiktok\.com$/.test(t.hostname) ? tiktok : other)(t.href));
@@ -178,7 +214,7 @@ module.exports = async (req, res) => {
     // Ambil key lewat shortlink: harus mulai dari tombol di web, tunggu 20 detik, lalu kembali membawa CLAIM_CODE
     if (path === '/api/short') {
       const { SHORT_LINK = '', CLAIM_CODE } = process.env, c = u.searchParams.get('c');
-      if (c === null) { const t = Date.now().toString(36); return send(res, 200, { link: CLAIM_CODE ? SHORT_LINK : '', donate: process.env.DONATE_LINK || '', wa: (process.env.WA_NUMBER || '').replace(/\D/g, '').replace(/^0/, '62'), price: process.env.AM_PRICE || '', start: t + '.' + mac('start' + t) }); }
+      if (c === null) { const t = Date.now().toString(36); return send(res, 200, { link: CLAIM_CODE ? SHORT_LINK : '', donate: process.env.DONATE_LINK || '', admin: process.env.ADMIN_LINK || '', wa: (process.env.WA_NUMBER || '').replace(/\D/g, '').replace(/^0/, '62'), price: process.env.AM_PRICE || '', start: t + '.' + mac('start' + t) }); }
       const start = u.searchParams.get('t') || '', [t, sig] = start.split('.'), age = Date.now() - parseInt(t, 36);
       if (!CLAIM_CODE || c !== CLAIM_CODE || sig !== mac('start' + t) || !(age > 20000 && age < 18e5)) return send(res, 403, { error: 'Ambil key lewat tombol "Lewati link" di web, lalu selesaikan linknya.' });
       if (!await claim('s' + start, (u.searchParams.get('d') || '').slice(0, 64))) return send(res, 403, { error: 'Link ini sudah dipakai. Ulangi dari tombol.' });
@@ -203,7 +239,7 @@ module.exports = async (req, res) => {
       if (!/(^|\.)tiktok\.com$/.test(t.hostname)) throw new Error('Masukkan link TikTok');
       const tik = async p => (await fetch('https://www.tikwm.com/api/' + p, { signal: AbortSignal.timeout(20000) })).json();
       // Tanpa cursor: deskripsi. Dengan cursor: satu halaman komentar (dipanggil bergantian oleh browser)
-      const found = new Map(), scan = (from, text) => {
+      const found = new Map(), author = u.searchParams.get('author'), scan = (from, text, mine = true) => {
         for (const line of String(text || '').split('\n')) {
           for (const m of line.matchAll(/https?:\/\/[^\s"'<>]+|(?:alightcreative\.com|alight\.link|drive\.google\.com|mediafire\.com|sfile\.mobi|sfl\.gl)\/[^\s"'<>]+/gi)) {
             const link = (/^http/i.test(m[0]) ? m[0] : 'https://' + m[0]).replace(/[),.\]]+$/, '');
@@ -211,6 +247,7 @@ module.exports = async (req, res) => {
             const am = /alight(creative\.com|\.link)/i.test(link);
             const type = /whatsapp\.com\/channel/i.test(link) ? 'wa' : /xml/i.test(line) ? 'xml' : am ? 'am' : /drive\.google|mediafire|sfile/i.test(link) ? 'file' : 'link';
             const kind = { wa: 'Saluran WhatsApp', xml: 'Preset XML', am: /5\s?(mb|embe)/i.test(line) ? 'Preset 5 MB' : 'Preset Alight Motion', file: 'File preset', link: 'Link lain (cek isinya)' }[type];
+            if (type === 'wa' && !mine) continue; // saluran hanya dari pembuat video
             found.set(link, { kind, type, url: link, from });
           }
         }
@@ -224,7 +261,7 @@ module.exports = async (req, res) => {
       }
       if (reply) {
         const j = await tik('comment/reply?count=30&video_id=' + encodeURIComponent(u.searchParams.get('vid')) + '&comment_id=' + encodeURIComponent(reply));
-        for (const x of j.data?.comments || []) scan('balasan komentar', x.text);
+        for (const x of j.data?.comments || []) scan('balasan komentar', x.text, !!author && x.user?.unique_id === author);
         return send(res, 200, { links: [...found.values()] });
       }
       if (cursor === null) {
@@ -236,16 +273,16 @@ module.exports = async (req, res) => {
       const c = await tik('comment/list?count=50&cursor=' + (Number(cursor) || 0) + '&url=' + encodeURIComponent(t.href));
       const list = c.data?.comments;
       if (!list) throw new Error('Komentar tidak bisa dibaca: ' + (c.msg || 'TikWM tidak memberi data'));
-      for (const x of list) scan('komentar', x.text);
-      const author = u.searchParams.get('author'), word = /preset|xml|5\s?(mb|embe)|alight|disini|saluran/i;
-      const threads = list.filter(x => (x.reply_total ?? x.reply_count) > 0).map(x => ({ id: x.id ?? x.comment_id, score: (x.user?.unique_id === author ? 2 : 0) + (word.test(x.text) ? 1 : 0) })).filter(x => x.id && x.score);
+      for (const x of list) scan('komentar', x.text, !!author && x.user?.unique_id === author);
+      const word = /preset|xml|5\s?(mb|embe)|alight|disini|saluran/i;
+      const threads = list.filter(x => (x.reply_total ?? x.reply_count) > 0).map(x => ({ id: x.id ?? x.comment_id, score: (x.user?.unique_id === author ? 2 : 0) + (word.test(x.text) ? 1 : 0) })).filter(x => x.id);
       return send(res, 200, { threads, links: [...found.values()], count: list.length, next: c.data.cursor, more: !!(c.data.hasMore ?? c.data.has_more),
         mentions: list.map(x => String(x.text || '')).filter(x => /preset|xml|5\s?(mb|embe)|alight/i.test(x)).slice(0, 5) });
     }
     if (path === '/api/bypass') return send(res, 200, await bypass(u.searchParams.get('url')));
     if (file) {
       const d = u.searchParams.get('d') || '';
-      if (mac(d) !== u.searchParams.get('s')) return send(res, 403, { error: 'Link tidak sah' });
+      if (mac(d) !== u.searchParams.get('s') && (await stat('link_palsu'), true)) return send(res, 403, { error: 'Link tidak sah' });
       const [src, name, exp] = JSON.parse(Buffer.from(d, 'base64url'));
       if (Date.now() > exp) return send(res, 410, { error: 'Link kedaluwarsa, cek ulang' });
       const r = await get(src, req.headers.range ? { Range: req.headers.range } : {});
@@ -255,5 +292,9 @@ module.exports = async (req, res) => {
       res.writeHead(r.statusCode, h); res.on('close', () => r.destroy()); r.on('error', () => res.destroy()); return r.pipe(res);
     }
     send(res, 404, { error: 'Tidak ditemukan' });
-  } catch (e) { send(res, 400, { error: e.message }); }
+  } catch (e) {
+    if (/tidak diizinkan|ditolak/.test(e.message)) await stat('akses_internal_ditolak');
+    else { await stat('error'); await note(String(req.url).split('?')[0] + ' ' + (new URL(req.url, 'http://x').searchParams.get('route') || '') + ': ' + e.message); }
+    send(res, 400, { error: e.message });
+  }
 };
