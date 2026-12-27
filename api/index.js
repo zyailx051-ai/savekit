@@ -208,23 +208,38 @@ module.exports = async (req, res) => {
           for (const m of line.matchAll(/https?:\/\/[^\s"'<>]+|(?:alightcreative\.com|alight\.link|drive\.google\.com|mediafire\.com|sfile\.mobi|sfl\.gl)\/[^\s"'<>]+/gi)) {
             const link = (/^http/i.test(m[0]) ? m[0] : 'https://' + m[0]).replace(/[),.\]]+$/, '');
             if (/tiktok\.com/i.test(link)) continue;
-            const kind = /xml/i.test(line) ? 'XML' : /5\s?(mb|embe)/i.test(line) ? 'Preset 5 MB' : /alight/i.test(link) ? 'Preset Alight Motion' : 'Link (cek isinya)';
-            found.set(link, { kind, url: link, from });
+            const am = /alight(creative\.com|\.link)/i.test(link);
+            const type = /whatsapp\.com\/channel/i.test(link) ? 'wa' : /xml/i.test(line) ? 'xml' : am ? 'am' : /drive\.google|mediafire|sfile/i.test(link) ? 'file' : 'link';
+            const kind = { wa: 'Saluran WhatsApp', xml: 'Preset XML', am: /5\s?(mb|embe)/i.test(line) ? 'Preset 5 MB' : 'Preset Alight Motion', file: 'File preset', link: 'Link lain (cek isinya)' }[type];
+            found.set(link, { kind, type, url: link, from });
           }
         }
       };
-      const cursor = u.searchParams.get('cursor');
+      const cursor = u.searchParams.get('cursor'), reply = u.searchParams.get('reply'), user = u.searchParams.get('user');
+      if (user) {
+        const j = await tik('user/info?unique_id=' + encodeURIComponent(user.slice(0, 40)));
+        const bio = j.data?.user || {};
+        scan('bio pembuat', (bio.signature || '') + '\n' + (bio.bioLink?.link || ''));
+        return send(res, 200, { links: [...found.values()] });
+      }
+      if (reply) {
+        const j = await tik('comment/reply?count=30&video_id=' + encodeURIComponent(u.searchParams.get('vid')) + '&comment_id=' + encodeURIComponent(reply));
+        for (const x of j.data?.comments || []) scan('balasan komentar', x.text);
+        return send(res, 200, { links: [...found.values()] });
+      }
       if (cursor === null) {
         const j = await tik('?url=' + encodeURIComponent(t.href));
         if (j.code !== 0 || !j.data) throw new Error('TikWM: ' + (j.msg || 'video tidak ditemukan'));
         scan('deskripsi', j.data.title);
-        return send(res, 200, { desc: j.data.title || '', links: [...found.values()] });
+        return send(res, 200, { desc: j.data.title || '', vid: j.data.id, user: j.data.author?.unique_id || '', links: [...found.values()] });
       }
       const c = await tik('comment/list?count=50&cursor=' + (Number(cursor) || 0) + '&url=' + encodeURIComponent(t.href));
       const list = c.data?.comments;
       if (!list) throw new Error('Komentar tidak bisa dibaca: ' + (c.msg || 'TikWM tidak memberi data'));
       for (const x of list) scan('komentar', x.text);
-      return send(res, 200, { links: [...found.values()], count: list.length, next: c.data.cursor, more: !!(c.data.hasMore ?? c.data.has_more),
+      const author = u.searchParams.get('author'), word = /preset|xml|5\s?(mb|embe)|alight|disini|saluran/i;
+      const threads = list.filter(x => (x.reply_total ?? x.reply_count) > 0).map(x => ({ id: x.id ?? x.comment_id, score: (x.user?.unique_id === author ? 2 : 0) + (word.test(x.text) ? 1 : 0) })).filter(x => x.id && x.score);
+      return send(res, 200, { threads, links: [...found.values()], count: list.length, next: c.data.cursor, more: !!(c.data.hasMore ?? c.data.has_more),
         mentions: list.map(x => String(x.text || '')).filter(x => /preset|xml|5\s?(mb|embe)|alight/i.test(x)).slice(0, 5) });
     }
     if (path === '/api/bypass') return send(res, 200, await bypass(u.searchParams.get('url')));
