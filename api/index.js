@@ -189,13 +189,34 @@ module.exports = async (req, res) => {
       const k = (u.searchParams.get('k') || '').trim(), d = (u.searchParams.get('d') || '').slice(0, 64);
       if (!await allowed(k, d)) return send(res, 403, { error: 'Key tidak berlaku. Ambil key baru.' });
       if (owner(k)) return send(res, 200, { left: 99 });
-      const day = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10), dk = 'use:' + d + ':' + day, ik = 'ip:' + ip + ':' + day;
+      const day = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10), ft = u.searchParams.get('f') === 'foto' ? 'foto:' : '', dk = 'use:' + ft + d + ':' + day, ik = 'ip:' + ft + ip + ':' + day;
       if (u.searchParams.has('peek')) return send(res, 200, { left: Math.max(0, 3 - Number(await redis('GET', dk) || 0)) });
       const n = await redis('INCR', dk); await redis('EXPIRE', dk, 172800);
       if (n > 3) return send(res, 429, { error: 'Jatah 3x hari ini sudah habis. Reset jam 00.00 WIB.' });
       const m = await redis('INCR', ik); await redis('EXPIRE', ik, 172800);
       if (m > 9) return send(res, 429, { error: 'Jatah jaringan ini sudah habis. Coba lagi besok.' });
       return send(res, 200, { left: 3 - n });
+    }
+    // Cari preset: hanya link yang benar-benar tertulis di deskripsi atau komentar
+    if (path === '/api/preset') {
+      const t = checkUrl(u.searchParams.get('url'));
+      if (!/(^|\.)tiktok\.com$/.test(t.hostname)) throw new Error('Masukkan link TikTok');
+      const tik = async p => (await fetch('https://www.tikwm.com/api/' + p, { signal: AbortSignal.timeout(20000) })).json();
+      const j = await tik('?url=' + encodeURIComponent(t.href));
+      if (j.code !== 0 || !j.data) throw new Error('TikWM: ' + (j.msg || 'video tidak ditemukan'));
+      await new Promise(r => setTimeout(r, 1100)); // TikWM gratis dibatasi sekitar 1 permintaan per detik
+      const c = await tik('comment/list?count=50&url=' + encodeURIComponent(t.href)).catch(() => null);
+      const found = new Map(), comments = c?.data?.comments;
+      for (const [from, text] of [['deskripsi', j.data.title], ...(comments || []).map(x => ['komentar', x.text])]) {
+        for (const line of String(text || '').split('\n')) {
+          for (const m of line.matchAll(/(?:https?:\/\/)?(?:www\.)?(?:alightcreative\.com|alight\.link|drive\.google\.com|mediafire\.com|sfile\.mobi)\/[^\s"'<>]+/gi)) {
+            const link = /^http/i.test(m[0]) ? m[0] : 'https://' + m[0];
+            const kind = /xml/i.test(line) ? 'XML' : /5\s?(mb|embe)/i.test(line) ? 'Preset 5 MB' : /alight/i.test(link) ? 'Preset Alight Motion' : 'File (cek isinya)';
+            if (!found.has(link)) found.set(link, { kind, url: link, from });
+          }
+        }
+      }
+      return send(res, 200, { desc: j.data.title || '', author: j.data.author?.nickname || '', links: [...found.values()], commentsRead: !!comments });
     }
     if (path === '/api/bypass') return send(res, 200, await bypass(u.searchParams.get('url')));
     if (file) {
