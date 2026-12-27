@@ -202,21 +202,30 @@ module.exports = async (req, res) => {
       const t = checkUrl(u.searchParams.get('url'));
       if (!/(^|\.)tiktok\.com$/.test(t.hostname)) throw new Error('Masukkan link TikTok');
       const tik = async p => (await fetch('https://www.tikwm.com/api/' + p, { signal: AbortSignal.timeout(20000) })).json();
-      const j = await tik('?url=' + encodeURIComponent(t.href));
-      if (j.code !== 0 || !j.data) throw new Error('TikWM: ' + (j.msg || 'video tidak ditemukan'));
-      await new Promise(r => setTimeout(r, 1100)); // TikWM gratis dibatasi sekitar 1 permintaan per detik
-      const c = await tik('comment/list?count=50&url=' + encodeURIComponent(t.href)).catch(() => null);
-      const found = new Map(), comments = c?.data?.comments;
-      for (const [from, text] of [['deskripsi', j.data.title], ...(comments || []).map(x => ['komentar', x.text])]) {
+      // Tanpa cursor: deskripsi. Dengan cursor: satu halaman komentar (dipanggil bergantian oleh browser)
+      const found = new Map(), scan = (from, text) => {
         for (const line of String(text || '').split('\n')) {
-          for (const m of line.matchAll(/(?:https?:\/\/)?(?:www\.)?(?:alightcreative\.com|alight\.link|drive\.google\.com|mediafire\.com|sfile\.mobi)\/[^\s"'<>]+/gi)) {
-            const link = /^http/i.test(m[0]) ? m[0] : 'https://' + m[0];
-            const kind = /xml/i.test(line) ? 'XML' : /5\s?(mb|embe)/i.test(line) ? 'Preset 5 MB' : /alight/i.test(link) ? 'Preset Alight Motion' : 'File (cek isinya)';
-            if (!found.has(link)) found.set(link, { kind, url: link, from });
+          for (const m of line.matchAll(/https?:\/\/[^\s"'<>]+|(?:alightcreative\.com|alight\.link|drive\.google\.com|mediafire\.com|sfile\.mobi|sfl\.gl)\/[^\s"'<>]+/gi)) {
+            const link = (/^http/i.test(m[0]) ? m[0] : 'https://' + m[0]).replace(/[),.\]]+$/, '');
+            if (/tiktok\.com/i.test(link)) continue;
+            const kind = /xml/i.test(line) ? 'XML' : /5\s?(mb|embe)/i.test(line) ? 'Preset 5 MB' : /alight/i.test(link) ? 'Preset Alight Motion' : 'Link (cek isinya)';
+            found.set(link, { kind, url: link, from });
           }
         }
+      };
+      const cursor = u.searchParams.get('cursor');
+      if (cursor === null) {
+        const j = await tik('?url=' + encodeURIComponent(t.href));
+        if (j.code !== 0 || !j.data) throw new Error('TikWM: ' + (j.msg || 'video tidak ditemukan'));
+        scan('deskripsi', j.data.title);
+        return send(res, 200, { desc: j.data.title || '', links: [...found.values()] });
       }
-      return send(res, 200, { desc: j.data.title || '', author: j.data.author?.nickname || '', links: [...found.values()], commentsRead: !!comments });
+      const c = await tik('comment/list?count=50&cursor=' + (Number(cursor) || 0) + '&url=' + encodeURIComponent(t.href));
+      const list = c.data?.comments;
+      if (!list) throw new Error('Komentar tidak bisa dibaca: ' + (c.msg || 'TikWM tidak memberi data'));
+      for (const x of list) scan('komentar', x.text);
+      return send(res, 200, { links: [...found.values()], count: list.length, next: c.data.cursor, more: !!(c.data.hasMore ?? c.data.has_more),
+        mentions: list.map(x => String(x.text || '')).filter(x => /preset|xml|5\s?(mb|embe)|alight/i.test(x)).slice(0, 5) });
     }
     if (path === '/api/bypass') return send(res, 200, await bypass(u.searchParams.get('url')));
     if (file) {
