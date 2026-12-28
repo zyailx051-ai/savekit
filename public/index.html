@@ -407,9 +407,12 @@ return img=>{g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,img);g.draw
 async function fast(smooth){const M=await import('https://cdn.jsdelivr.net/npm/mediabunny@1.46.0/+esm');
 const input=new M.Input({source:new M.BlobSource(src),formats:M.ALL_FORMATS}),v=await input.getPrimaryVideoTrack(),w=await(v.getDisplayWidth?.()??v.displayWidth),h=await(v.getDisplayHeight?.()??v.displayHeight);
 const k=smooth?720/Math.min(w,h):Math.max(1,1080/Math.min(w,h)),W=Math.round(w*k/2)*2,H=Math.round(h*k/2)*2,flat=new OffscreenCanvas(W,H),x=flat.getContext('2d'),sharp=sharpener(W,H);x.imageSmoothingQuality='high';
-const output=new M.Output({format:new M.Mp4OutputFormat({fastStart:'in-memory'}),target:new M.BufferTarget()});
 const at=await input.getPrimaryAudioTrack(),ac=at?await at.getCodec():null,asr=at?await at.getSampleRate():0,ach=at?await at.getNumberOfChannels():0;
-const audio=!at?{discard:true}:(ac==='aac'&&asr===48000&&ach===2)?{codec:'aac'}:{codec:'aac',bitrate:192e3,sampleRate:48000,numberOfChannels:2,forceTranscode:true};
-conv=await M.Conversion.init({input,output,tags:()=>({}),video:{codec:'avc',forceTranscode:true,frameRate:smooth?30:Math.min(30,meta?.fps||30),bitrate:smooth?8785000:Math.round(10e6*Math.min(1,W*H/2073600)),keyFrameInterval:1.4,processedWidth:W,processedHeight:H,process:f=>{f.draw(x,0,0,W,H);return sharp(flat)}},audio});
-if(!conv.isValid||conv.discardedTracks.length)throw Error('format');conv.onProgress=p=>{$('bar').value=p;$('pct').textContent=Math.round(p*100)+'%'};await conv.execute();return output.target.buffer}
+const audio=!at?{discard:true}:ac==='aac'?{codec:'aac'}:{codec:'aac',bitrate:192e3,sampleRate:48000,numberOfChannels:2,forceTranscode:true};
+let output,why='';for(const extra of[{},{hardwareAcceleration:'prefer-software'},{hardwareAcceleration:'prefer-hardware'}]){output=new M.Output({format:new M.Mp4OutputFormat({fastStart:'in-memory'}),target:new M.BufferTarget()});
+conv=await M.Conversion.init({input,output,showWarnings:false,tags:()=>({}),video:{...extra,codec:'avc',forceTranscode:true,frameRate:smooth?30:Math.min(30,meta?.fps||30),bitrate:smooth?8785000:Math.round(10e6*Math.min(1,W*H/2073600)),keyFrameInterval:1.4,processedWidth:W,processedHeight:H,process:f=>{f.draw(x,0,0,W,H);return sharp(flat)}},audio});
+if(conv.isValid&&!conv.discardedTracks.length){why='';break}
+why=conv.discardedTracks.map(d=>(d.track.type==='video'?'video':'audio')+': '+d.reason).join(', ')||'tidak valid'}
+if(why)throw Error(why+', sumber '+(await v.getCodec?.()??'?')+' '+w+'x'+h);
+conv.onProgress=p=>{$('bar').value=p;$('pct').textContent=Math.round(p*100)+'%'};await conv.execute();return output.target.buffer}
 </script></html>
