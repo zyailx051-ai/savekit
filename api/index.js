@@ -214,13 +214,25 @@ module.exports = async (req, res) => {
     // Ambil key lewat shortlink: harus mulai dari tombol di web, tunggu 20 detik, lalu kembali membawa CLAIM_CODE
     if (path === '/api/short') {
       const { SHORT_LINK = '', CLAIM_CODE } = process.env, c = u.searchParams.get('c');
-      if (c === null) { const t = Date.now().toString(36); return send(res, 200, { link: CLAIM_CODE ? SHORT_LINK : '', donate: process.env.DONATE_LINK || '', admin: process.env.ADMIN_LINK || '', wa: (process.env.WA_NUMBER || '').replace(/\D/g, '').replace(/^0/, '62'), price: process.env.AM_PRICE || '', start: t + '.' + mac('start' + t) }); }
+      if (c === null) { const t = Date.now().toString(36); return send(res, 200, { link: CLAIM_CODE ? SHORT_LINK : '', donate: process.env.DONATE_LINK || '', render: !!process.env.RENDER_URL, admin: process.env.ADMIN_LINK || '', wa: (process.env.WA_NUMBER || '').replace(/\D/g, '').replace(/^0/, '62'), price: process.env.AM_PRICE || '', start: t + '.' + mac('start' + t) }); }
       const start = u.searchParams.get('t') || '', [t, sig] = start.split('.'), age = Date.now() - parseInt(t, 36);
       if (!CLAIM_CODE || c !== CLAIM_CODE || sig !== mac('start' + t) || !(age > 20000 && age < 18e5)) return send(res, 403, { error: 'Ambil key lewat tombol "Lewati link" di web, lalu selesaikan linknya.' });
       if (!await claim('s' + start, (u.searchParams.get('d') || '').slice(0, 64))) return send(res, 403, { error: 'Link ini sudah dipakai. Ulangi dari tombol.' });
       return send(res, 200, { key: newKey() });
     }
     // Kuota Bypass HD: 3 per perangkat per hari (WIB), dengan batas tambahan per IP
+    if (path === '/api/ticket') {
+      const { RENDER_URL = '', RENDER_SECRET = '' } = process.env;
+      if (!RENDER_URL || RENDER_SECRET.length < 24) return send(res, 200, { url: '' });
+      const k = (u.searchParams.get('k') || '').trim(), d = (u.searchParams.get('d') || '').slice(0, 64);
+      if (!await allowed(k, d)) return send(res, 403, { error: 'Key tidak berlaku. Ambil key baru.' });
+      if (!owner(k)) { // batas percobaan, supaya server tidak bisa dipakai terus tanpa mengurangi jatah
+        const tk = 'tk:' + d + ':' + dayKey(), n = await redis('INCR', tk); await redis('EXPIRE', tk, 172800);
+        if (n > 9) return send(res, 429, { error: 'Terlalu banyak percobaan hari ini.' });
+      }
+      const t = (Date.now() + 6e5) + '.' + crypto.randomBytes(8).toString('hex');
+      return send(res, 200, { url: RENDER_URL.replace(/\/$/, ''), ticket: t + '.' + crypto.createHmac('sha256', RENDER_SECRET).update(t).digest('base64url') });
+    }
     if (path === '/api/use') {
       const k = (u.searchParams.get('k') || '').trim(), d = (u.searchParams.get('d') || '').slice(0, 64);
       if (!await allowed(k, d)) return send(res, 403, { error: 'Key tidak berlaku. Ambil key baru.' });
