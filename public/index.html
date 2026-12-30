@@ -132,9 +132,30 @@ details,.pbox{animation:none!important;transform:none!important;opacity:1!import
 section{scroll-margin-top:12px}#adm{margin-top:18px;justify-content:center}
 #diag{display:none!important}
 </style>
+<style>
+header{justify-content:space-between}#setbtn{border-radius:12px!important}
+body .hero{font-size:25px;margin:18px 0 6px;letter-spacing:0}.hero+p{font-size:14px;margin:0}
+body nav{grid-template-columns:1fr 1fr!important;gap:10px!important;margin:16px 0!important}
+body nav button{min-height:96px!important;padding:12px!important;border-radius:16px!important;font-size:14px!important;justify-content:flex-start!important;border:1px solid var(--line)!important;background:var(--card)!important}
+body nav [aria-selected=true]{border:1.5px solid var(--a)!important;background:color-mix(in srgb,var(--a) 18%,var(--card))!important}
+body nav svg{width:34px!important;height:34px!important;padding:7px!important;border-radius:10px!important;margin:0 0 6px!important}nav small{font-size:11px;line-height:1.3}
+body nav button:last-child:nth-child(odd){min-height:0!important;flex-direction:row!important;align-items:center!important;gap:10px}body nav button:last-child:nth-child(odd) svg{margin:0!important}
+.chips{display:none}section{border-radius:18px;padding:2px 14px 16px}section h2{border:0;padding:0;font-size:20px}section .box{border-radius:14px}
+section details summary{font-size:14px}section details ul{margin-top:0}
+#veil{position:fixed;inset:0;background:#0009;z-index:34}
+body #set.box{position:fixed;top:0;right:0;bottom:0;width:min(82%,320px);margin:0;z-index:35;overflow-y:auto;border-radius:0;border-width:0 0 0 1px;padding:calc(14px + env(safe-area-inset-top)) 16px 24px;background:var(--card);animation:geser .25s ease-out}@keyframes geser{from{transform:translateX(100%)}}
+.dh{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:12px}.dh img{width:64px;margin:0}.dh span{flex:1;font-weight:800}.dh button{min-height:36px;width:36px;padding:0}
+.lbl{display:block;margin:18px 0 8px;font-size:12px;font-weight:800;color:var(--mute)}
+#set .row2,#set #lg,#set #adm,#set #home{display:flex;width:100%!important;justify-content:flex-start!important;align-items:center;gap:12px;margin:4px 0!important;border:0!important;background:none!important;box-shadow:none!important;padding:10px 4px;min-height:46px}#set [hidden]{display:none!important}
+#set .row2 span{flex:1}#dark{-webkit-appearance:none;appearance:none;width:48px;height:26px;min-height:0;padding:0;border-radius:99px;background:var(--line);position:relative;flex:none}#dark::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff}#dark:checked{background:var(--a)}#dark:checked::after{left:25px}
+</style>
+<style>body header .brand{width:140px!important}body header{padding-bottom:8px}
+body nav button,body nav button:nth-child(n){border-radius:16px!important}
+body #set button#lg{flex-direction:row!important;justify-content:flex-start!important;padding-left:4px!important}
+#set .lbl:has(+ #adm[hidden]){display:none}</style>
 <main><header><img class="brand" src="/logo.png" alt="SaveKit"><button type="button" id="setbtn" aria-label="Pengaturan tampilan" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M14 4v6M6 14v6"/></svg></button></header>
 <div id="set" class="box" hidden><h3>Warna tombol</h3><div class="sw" id="cols"></div><h3>Latar belakang</h3><div class="sw" id="bgs"></div></div>
-<h2 class="hero">Simpan, cek, dan siapkan kontenmu</h2><p>SaveKit adalah kotak alat untuk kreator: mengunduh video dan foto, membuka tujuan asli shortlink, dan menyiapkan video sebelum diunggah ke TikTok. Tanpa daftar akun.</p>
+<h2 class="hero">Simpan, cek, dan siapkan kontenmu</h2><p>Download TikTok, bikin nick FF, cari preset, dan siapkan video. Tanpa daftar akun.</p>
 <nav><button data-t="t1" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg>Downloader<small>Video, foto, MP3</small></button><button data-t="t3" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1m2 4a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>Bypass Link<small>Cek tujuan asli</small></button><button data-t="t4" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16m-4 0h8"/></svg>Nick FF<small>Tulis di mentahan</small></button><button data-t="t2" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM10 9l5 3-5 3z"/></svg>Bypass HD<small>Siapkan untuk TikTok</small></button><button data-t="t5" id="n5" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/></svg>Beli AM<small>Rp159.000 / tahun</small></button><button data-t="t6" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01"/></svg>Foto HD<small>Perjelas foto</small></button><button data-t="t7" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg>Cari Preset<small>Dari link TikTok</small></button></nav><section id="t1"><h2>Downloader</h2><div class="chips"><span>Tanpa watermark</span><span>Foto slideshow</span><span>MP3</span></div><p>Tempel link video atau foto, lalu pilih format.</p>
 <form id="f"><input id="url" type="url" required placeholder="https://" aria-label="Link"><p id="plat" hidden></p>
 <div class="row"><button type="button" id="paste"><svg viewBox="0 0 24 24"><path d="M9 4h6v3H9zM9 5H5v16h14V5h-4"/></svg>Tempel</button>
@@ -503,4 +524,23 @@ conv={cancel:()=>fetch(t.url+'/x/'+id,{method:'DELETE'})};
 for(;;){await new Promise(z=>setTimeout(z,2000));if(cancelled)return true;const s=await(await fetch(t.url+'/status/'+id)).json();if(s.error||s.state==='gagal')throw Error('Server gagal memproses video ini');step(s.progress,s.state==='antre'?'Menunggu antrean...':'Diproses server...');if(s.state==='selesai')break}
 say('Mengambil hasil...');const blob=await(await fetch(t.url+'/file/'+id)).blob();fetch(t.url+'/x/'+id,{method:'DELETE'});if(cancelled)return true;
 await quota('');out=new File([blob],'savekit-eight-'+Math.random().toString(36).slice(2,8)+'.mp4',{type:'video/mp4'});show(out);$('pv').scrollIntoView({behavior:'smooth'});say('Selesai, '+mb(out.size)+'.');$('save').hidden=false;return true}
+
+{const set_=$('set'),I=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+$('setbtn').innerHTML=I('M4 6h16M4 12h16M4 18h16');$('setbtn').setAttribute('aria-label','Buka menu');
+const head=el('div');head.className='dh';head.innerHTML='<img src="/logo.png" alt=""><span>Menu Utama</span>';const x=el('button','\u2715');x.type='button';x.setAttribute('aria-label','Tutup menu');head.append(x);
+const home=el('button');home.type='button';home.id='home';home.innerHTML=I('M3 11l9-8 9 8M5 10v10h14V10')+'Beranda';
+const lbl=t=>{const l=el('span',t);l.className='lbl';return l};
+const row=el('label');row.className='row2';row.innerHTML=I('M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z')+'<span>Mode Gelap</span><input type="checkbox" id="dark">';
+set_.querySelectorAll('h3').forEach(h=>h.className='lbl');
+set_.prepend(head,home,lbl('Pengaturan'),row);set_.append($('lg'),lbl('Bantuan'),$('adm'));
+const veil=el('div');veil.id='veil';veil.hidden=true;set_.after(veil);
+const open_=v=>{set_.hidden=veil.hidden=!v;$('setbtn').setAttribute('aria-expanded',v);$('dark').checked=th.b!=='Terang'};
+$('setbtn').onclick=()=>open_(set_.hidden);x.onclick=veil.onclick=()=>open_(false);
+$('dark').onchange=e=>{th.b=e.target.checked?'Gelap':'Terang';paint()};
+home.onclick=()=>{open_(false);document.querySelector('nav [data-t="t1"]').click();scrollTo({top:0,behavior:'smooth'})};
+$('lg').onclick=()=>{open_(false);panel()};}
+document.querySelectorAll('section .box').forEach(b=>{if(b.closest('#gate,#flock,#pr'))return;const h=b.querySelector(':scope>h3');if(!h||!/^(Cara|Sebelum|Apa)/.test(h.textContent))return;
+const d=el('details'),m=el('summary',h.textContent);h.remove();b.querySelectorAll(':scope>p').forEach(q=>b.before(q));d.append(m,...b.childNodes);b.replaceWith(d)});
+$('lg').insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="M3 8l5 4 4-7 4 7 5-4-2 11H5z"/></svg>');
+new MutationObserver(()=>{if(!$('lg').querySelector('svg'))$('lg').insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="M3 8l5 4 4-7 4 7 5-4-2 11H5z"/></svg>')}).observe($('lg'),{childList:true});
 </script></html>
