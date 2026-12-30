@@ -224,6 +224,7 @@ $('run').onclick=async()=>{if(!meta){$('change').onclick();return}
 $('run').disabled=true;try{if(await quota('&peek=1')<1)throw Error('Jatah 3x hari ini sudah habis. Reset jam 00.00 WIB.')}catch(e){say(e.message);$('run').disabled=false;return}const b={dataset:{m:mode}};busy(true);cancelled=false;out=null;$('save').hidden=true;$('bar').hidden=false;$('bar').value=0;say('Memproses, jangan tutup halaman...');
 const smooth=b.dataset.m==='2',even='scale=trunc(iw/2)*2:trunc(ih/2)*2';
 const enc=['-c:v','libx264','-preset','ultrafast','-profile:v','main','-x264-params','cabac=1:bframes=2',...(smooth?['-b:v','8785k','-maxrate','17570k','-bufsize','17570k']:['-crf','17']),'-vf',smooth?"fps=30,scale='if(gt(iw,ih),-2,720)':'if(gt(iw,ih),720,-2)'":even,'-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-ar','48000'];
+try{if(await onServer(smooth)){$('bar').hidden=true;$('pct').textContent='';busy(false);return}}catch(e){if(!cancelled)say(e.message);$('bar').hidden=true;$('pct').textContent='';busy(false);return}
 if(!('VideoEncoder' in window))$('quota').textContent='Browser ini tidak punya mesin cepat (WebCodecs). Memakai mesin lambat.';
 if('VideoEncoder' in window){try{const buf=await fast(smooth).catch(e=>{if(cancelled)throw e;conv=null;$('quota').textContent='Mode rekam: lamanya sama dengan durasi video. Jangan pindah aplikasi atau matikan layar.';return rec(smooth)});if(!cancelled){await quota('');out=new File([buf],'savekit.mp4',{type:'video/mp4'});show(out);$('pv').scrollIntoView({behavior:'smooth'});say('Selesai, '+mb(out.size)+'. Putar videonya untuk cek.');$('save').hidden=false}
 $('bar').hidden=true;$('pct').textContent='';busy(false);return}catch(e){conv=null;if(cancelled||e.q){if(!cancelled)say(e.message);$('bar').hidden=true;busy(false);return}$('quota').textContent='Mesin cepat v2 gagal ('+(e.message||e.name)+'). Memakai mesin lambat.'}}
@@ -309,7 +310,7 @@ catch(e){$('km').textContent=e.message}}
 $('unlock').onclick=()=>unlock($('key').value.trim(),true);
 let saved='';try{saved=localStorage.getItem('hdkey')||''}catch{}
 const short=async q=>{const r=await fetch('/api/short'+q),j=await r.json();if(!r.ok)throw Error(j.error);return j};
-short('').then(j=>{$('sl').hidden=!j.link;donate(j.donate);if(/^https:\/\/t\.me\//.test(j.admin)){$('adm').href=j.admin;$('adm').hidden=false};if(j.wa){$('amon').hidden=false;$('amoff').hidden=true;$('am').href='https://wa.me/'+j.wa+'?text='+encodeURIComponent('Halo admin SaveKit, saya mau pesan Alight Motion Premium.');if(j.price){$('amp').textContent='Harga: '+j.price;$('n5').querySelector('small').textContent=j.price}}}).catch(()=>{});
+short('').then(j=>{$('sl').hidden=!j.link;donate(j.donate);if(j.render)serverText();if(/^https:\/\/t\.me\//.test(j.admin)){$('adm').href=j.admin;$('adm').hidden=false};if(j.wa){$('amon').hidden=false;$('amoff').hidden=true;$('am').href='https://wa.me/'+j.wa+'?text='+encodeURIComponent('Halo admin SaveKit, saya mau pesan Alight Motion Premium.');if(j.price){$('amp').textContent='Harga: '+j.price;$('n5').querySelector('small').textContent=j.price}}}).catch(()=>{});
 $('sl').onclick=async()=>{try{const j=await short('');localStorage.setItem('hdstart',j.start);location.href=j.link}catch(e){$('km').textContent=e.message||'Gagal membuka link.'}};
 const claimCode=new URLSearchParams(location.search).get('claim');
 if(claimCode){history.replaceState(null,'',location.pathname);document.querySelector('[data-t="t2"]').click();
@@ -493,4 +494,13 @@ catch(e){await diagRun();diagNote('Mode rekam gagal ('+type+'): '+(e.message||e.
 finally{live=false;document.removeEventListener('visibilitychange',hide);v.pause();if(r.state!=='inactive')r.stop();stream.getTracks().forEach(t=>t.stop());ac.close();URL.revokeObjectURL(link)}}
 const rid=()=>'savekit-eight-'+Math.random().toString(36).slice(2,8);
 addEventListener('click',e=>{if(!e.target.closest?.('#save'))return;if(out)out=new File([out],rid()+'.mp4',{type:'video/mp4'})},true);
+function serverText(){document.querySelectorAll('#t2 p,#t2 li,#t2 span,details p').forEach(e=>{if(e.children.length)return;e.textContent=e.textContent.replace(/Video diproses di (HP|browser)[^.]*\./g,'Video diunggah ke server SaveKit, lalu otomatis dihapus.').replace(/Untuk Bypass HD tidak\./,'Ya, untuk Bypass HD, lalu otomatis dihapus.').replace(/^Di HP kamu$|^Tanpa upload$/,'Diproses server')})}
+async function onServer(smooth){const r=await fetch('/api/ticket?k='+encodeURIComponent(hdKey)+'&d='+dev),t=await r.json();if(!r.ok)throw Error(t.error);if(!t.url)return false;
+const step=(p,m)=>{$('bar').value=p;$('pct').textContent=Math.round(p*100)+'%';if(m)say(m)};
+const id=await new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('POST',t.url+'/upload?mode='+(smooth?2:1)+'&t='+t.ticket);conv={cancel:()=>x.abort()};
+x.upload.onprogress=e=>step(e.loaded/e.total,'Mengunggah video...');x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch{}x.status===200?ok(j.id):no(Error(j.error||'Server menolak (HTTP '+x.status+')'))};x.onerror=()=>no(Error('Server video tidak bisa dihubungi'));x.onabort=()=>no(Error('Dibatalkan'));x.send(src)});
+conv={cancel:()=>fetch(t.url+'/x/'+id,{method:'DELETE'})};
+for(;;){await new Promise(z=>setTimeout(z,2000));if(cancelled)return true;const s=await(await fetch(t.url+'/status/'+id)).json();if(s.error||s.state==='gagal')throw Error('Server gagal memproses video ini');step(s.progress,s.state==='antre'?'Menunggu antrean...':'Diproses server...');if(s.state==='selesai')break}
+say('Mengambil hasil...');const blob=await(await fetch(t.url+'/file/'+id)).blob();fetch(t.url+'/x/'+id,{method:'DELETE'});if(cancelled)return true;
+await quota('');out=new File([blob],'savekit-eight-'+Math.random().toString(36).slice(2,8)+'.mp4',{type:'video/mp4'});show(out);$('pv').scrollIntoView({behavior:'smooth'});say('Selesai, '+mb(out.size)+'.');$('save').hidden=false;return true}
 </script></html>
