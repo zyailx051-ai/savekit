@@ -332,10 +332,23 @@ else{const i=new Image();i.onload=()=>ready(i,f);i.onerror=bad;i.src=src}};
 function result(b,name){blob=b;blob.fname=name;const isV=b.type.startsWith('video'),link=URL.createObjectURL(b);$('res').hidden=isV;$('resv').hidden=!isV;$(isV?'resv':'res').src=link;$('dl4').dataset.href=link;$('rv').hidden=false;history.pushState({r:2},'');document.body.classList.add('res2');scrollTo(0,0)}
 const lock=on=>{$('mk').disabled=$('vp').disabled=on;$('nkbody').style.pointerEvents=on?'none':'';document.querySelectorAll('[data-md]').forEach(x=>x.disabled=on)};
 async function makeVideo(){bg.pause();lock(true);recording=()=>{};$('fm').textContent='Menyiapkan...';
-try{result(await quickVideo(),'nick-ff.mp4');$('fm').textContent=''}
+let note='';try{const b=await serverVideo();if(b){result(b,'nick-ff.mp4');$('fm').textContent='';recording=null;return lock(false)}}catch(e){note=e.message}
+if(note)$('fm').textContent=note+' Diproses di HP...';
+try{result(await quickVideo(),'nick-ff.mp4');$('fm').textContent=note}
 catch(e){console.warn(e);try{result(await quickVideo('prefer-software'),'nick-ff.mp4');$('fm').textContent=''}catch(e2){why='Mode rekam (selama durasi video). Mesin cepat gagal: '+String(e.message||e.name).slice(0,120);$('fm').textContent=why;await recVideo()}}
 finally{recording=null;lock(false)}}
 let why='';
+// ekspor lewat server panel: HP hanya mengunggah video dan gambar teks
+async function serverVideo(){const say_=m=>$('fm').textContent=m;if(!hdKey)throw Error('Ekspor server butuh key (ambil di menu Bypass HD).');
+const r=await fetch('/api/ticket?k='+encodeURIComponent(hdKey)+'&d='+dev),t=await r.json();if(!r.ok)throw Error(t.error);if(!t.url)return null;
+draw();const W=cv.width,H=cv.height,ov=el('canvas');ov.width=W;ov.height=H;draw(ov.getContext('2d'));
+const png=await new Promise(ok=>ov.toBlob(ok,'image/png')),len=new DataView(new ArrayBuffer(4));len.setUint32(0,png.size);
+const body=new Blob([len.buffer,png,vfile]);if(body.size>200*1048576)throw Error('Video terlalu besar untuk server.');
+const id=await new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('POST',t.url+'/upload?mode=3&w='+W+'&h='+H+'&t='+t.ticket);
+x.upload.onprogress=e=>say_('Mengunggah video '+Math.round(e.loaded/e.total*100)+'%');x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch{}j.id?ok(j.id):no(Error('Server menolak: '+(j.error||'HTTP '+x.status)+'.'))};x.onerror=()=>no(Error('Server tidak bisa dihubungi.'));x.send(body)});
+for(let fail=0;;){await new Promise(z=>setTimeout(z,2000));let s;try{s=await(await fetch(t.url+'/status/'+id)).json();fail=0}catch{if(++fail>15)throw Error('Koneksi ke server putus.');continue}
+if(s.error||s.state==='gagal')throw Error('Server gagal memproses video.');if(s.state==='selesai')break;say_(s.state==='antre'?'Menunggu antrean...':'Diproses server '+Math.round(s.progress*100)+'%')}
+say_('Mengambil hasil...');const res=await fetch(t.url+'/file/'+id);if(!res.ok)throw Error('Hasil gagal diambil.');const blob=await res.blob();fetch(t.url+'/x/'+id,{method:'DELETE'}).catch(()=>{});return new Blob([blob],{type:'video/mp4'})}
 async function quickVideo(hw){if(!('VideoEncoder' in window))throw Error('tanpa WebCodecs');
 const M=await import('https://cdn.jsdelivr.net/npm/mediabunny@1.46.0/+esm'),input=new M.Input({source:new M.BlobSource(vfile),formats:M.ALL_FORMATS}),vt=await input.getPrimaryVideoTrack(),at=await input.getPrimaryAudioTrack();
 draw();const W=cv.width,H=cv.height,fps=Math.min(30,Math.round((await vt.computePacketStats(60)).averagePacketRate)||30),br=Math.round(Math.max(2e6,6e6*W*H/921600));
