@@ -153,7 +153,27 @@ body #set.box{position:fixed;top:0;right:0;bottom:0;width:min(82%,320px);margin:
 body nav button,body nav button:nth-child(n){border-radius:16px!important}
 body #set button#lg{flex-direction:row!important;justify-content:flex-start!important;padding-left:4px!important}
 #set .lbl:has(+ #adm[hidden]){display:none}</style>
-<main><header><img class="brand" src="/logo.png" alt="SaveKit"><button type="button" id="setbtn" aria-label="Pengaturan tampilan" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M14 4v6M6 14v6"/></svg></button></header>
+<style>
+body header{justify-content:flex-start!important;gap:10px}
+body header .brand{width:76px!important;height:auto}
+.wm{font:700 24px Fredoka,sans-serif;color:var(--text)}.wm i{font-style:normal;color:var(--a)}
+:root[data-light] .wm i{color:color-mix(in srgb,var(--a) 45%,#000)}
+body header #setbtn{margin-left:auto}
+body #set.box :is(#home,#lg,#adm,.row2):not([hidden]){display:flex!important;box-sizing:border-box;width:100%!important;min-height:52px;margin:8px 0 0!important;padding:0 14px!important;gap:12px;align-items:center;justify-content:flex-start!important;border:1px solid var(--line)!important;border-radius:14px!important;background:color-mix(in srgb,var(--a) 8%,transparent)!important}
+body #set.box :is(#home,#lg,#adm)::after{content:'>';margin-left:auto;font-weight:800;color:var(--a)}
+#panel h2{text-align:center;margin:8px 0 14px}
+#panel>img{display:block;width:120px;margin:24px auto 0}
+.abar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.abar button{margin:0!important;width:100%}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.tile,.acard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.tile{border-top:3px solid var(--a)}.tile strong{display:block;font-size:34px;color:var(--text)}.tile span{font-size:12px;color:var(--mute)}
+.acard{margin-top:12px}.acard h3{margin:0 0 8px}
+.chart{display:flex;align-items:flex-end;gap:6px}.col{flex:1;text-align:center;font-size:11px;color:var(--mute)}.col i{display:block;min-height:3px;margin:4px 0;border-radius:6px 6px 2px 2px;background:var(--a)}
+.visit{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}.visit small{grid-column:1/-1;color:var(--mute)}
+.kv .pill{padding:1px 10px;border-radius:99px;border:1px solid var(--a)}.kv .warn{color:#fbbf24;border-color:#fbbf24}
+.err{font:11px/1.5 monospace;word-break:break-word;padding:7px 0;border-bottom:1px solid var(--line)}
+</style>
+<main><header><img class="brand" src="/logo.png" alt=""><span class="wm">Save<i>Kit</i></span><button type="button" id="setbtn" aria-label="Pengaturan tampilan" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M14 4v6M6 14v6"/></svg></button></header>
 <div id="set" class="box" hidden><h3>Warna tombol</h3><div class="sw" id="cols"></div><h3>Latar belakang</h3><div class="sw" id="bgs"></div></div>
 <h2 class="hero">Simpan, cek, dan siapkan kontenmu</h2><p>Download TikTok, bikin nick FF, cari preset, dan siapkan video. Tanpa daftar akun.</p>
 <nav><button data-t="t1" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg>Downloader<small>Video, foto, MP3</small></button><button data-t="t3" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1m2 4a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>Bypass Link<small>Cek tujuan asli</small></button><button data-t="t4" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16m-4 0h8"/></svg>Nick FF<small>Tulis di mentahan</small></button><button data-t="t2" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM10 9l5 3-5 3z"/></svg>Bypass HD<small>Siapkan untuk TikTok</small></button><button data-t="t5" id="n5" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/></svg>Beli AM<small>Rp159.000 / tahun</small></button><button data-t="t6" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01"/></svg>Foto HD<small>Perjelas foto</small></button><button data-t="t7" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg>Cari Preset<small>Dari link TikTok</small></button></nav><section id="t1"><h2>Downloader</h2><div class="chips"><span>Tanpa watermark</span><span>Foto slideshow</span><span>MP3</span></div><p>Tempel link video atau foto, lalu pilih format.</p>
@@ -196,7 +216,7 @@ body #set button#lg{flex-direction:row!important;justify-content:flex-start!impo
 <progress id="bar" max="1" hidden></progress><button id="stop" class="m" hidden>Batal</button><button id="save" class="m" hidden>Download</button>
 <p>Bisa upload lewat aplikasi TikTok atau tiktok.com. Disarankan lewat tiktok.com agar kualitas lebih terjaga, dan aktifkan opsi upload HD jika ada. TikTok tetap bisa mengompres ulang video.</p>
 </section>
-<div class="box"><h3>Pertanyaan umum</h3><details><summary>Apakah video saya diunggah?</summary><p>Untuk Bypass HD tidak. Video diproses di browser.</p></details><details><summary>Apakah TikTok tidak akan mengompres?</summary><p>Tetap bisa. Tidak ada cara yang menjamin 100% anti-kompres.</p></details><details><summary>Kenapa link saya gagal?</summary><p>Konten bisa privat, sudah dihapus, atau domainnya belum didukung. Baca pesan errornya.</p></details></div>
+<div class="box"><h3>Pertanyaan umum</h3><details open><summary>Apakah video saya diunggah?</summary><p>Untuk Bypass HD tidak. Video diproses di browser.</p></details><details open><summary>Apakah TikTok tidak akan mengompres?</summary><p>Tetap bisa. Tidak ada cara yang menjamin 100% anti-kompres.</p></details><details open><summary>Kenapa link saya gagal?</summary><p>Konten bisa privat, sudah dihapus, atau domainnya belum didukung. Baca pesan errornya.</p></details></div>
 <a class="dl" id="adm" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:#29a9eb;stroke:none" aria-hidden="true"><path d="M21.9 4.3 18.8 19c-.2 1-.8 1.3-1.7.8l-4.700-3.500-2.300 2.200c-.3.300-.500.500-1 .5l.3-4.800 8.700-7.900c.4-.3-.100-.500-.6-.2L6.800 12.900 2.200 11.500c-1-.3-1-1 .2-1.500l18.100-7c.8-.3 1.6.2 1.4 1.3z"/></svg>Ada bug atau error? Hubungi admin</a><button type="button" class="m" id="lg">Login admin</button><footer>Unduh hanya konten milikmu atau yang sudah diizinkan.</footer></main>
 
 <script src="/ff/ffmpeg.js"></script>
@@ -400,7 +420,7 @@ t2:['Siapkan video sebelum upload. Butuh <b>key</b>, jatah <b>3x sehari</b>.',['
 t7:['Cari link preset dari deskripsi, komentar, balasan, dan bio pembuat.',['Tempel link TikTok','Tap <b>Cari preset</b> dan <b>jangan tutup halaman</b>','Video dengan banyak komentar butuh beberapa menit']]};
 for(const k in H){const d=el('div');d.className='box';d.innerHTML='<p>'+H[k][0]+'</p><h3>Cara pakai</h3><ul>'+H[k][1].map(x=>'<li>'+x+'</li>').join('')+'</ul>';$(k).append(d)}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{const t=$(b.dataset.t);t.scrollIntoView({behavior:'smooth'});if(!matchMedia('(prefers-reduced-motion:reduce)').matches)t.animate([{opacity:0,translate:'0 40px'},{opacity:1,translate:'0 0'}],{duration:350,easing:'ease-out'})}));
-try{if(!sessionStorage.getItem('v')){sessionStorage.setItem('v','1');fetch('/api/visit')}}catch{}
+try{if(!sessionStorage.getItem('v')){sessionStorage.setItem('v','1');fetch('/api/visit?r='+encodeURIComponent(document.referrer))}}catch{}
 let bugs=0;addEventListener('error',e=>{if(e.message&&bugs++<3)fetch('/api/bug?m='+encodeURIComponent(e.message+' @'+e.lineno))});
 const tok=()=>{try{return sessionStorage.getItem('adm')||''}catch{return''}};
 const btn=(t,f,c='m')=>{const b=el('button',t);b.type='button';b.className=c;b.onclick=f;return b};
@@ -410,18 +430,18 @@ function panel(){$('panel')?.remove();const p=el('div');p.id='panel';document.bo
 function login(p){let who=1;const pick=el('div'),key=el('input'),msg=el('p');pick.className='row3';key.type='password';key.placeholder='Key admin';key.autocomplete='off';
 const opts=[1,2].map(n=>btn('Admin '+n,()=>{who=n;opts.forEach((b,i)=>b.setAttribute('aria-pressed',i===n-1))}));opts[0].setAttribute('aria-pressed',true);opts[1].setAttribute('aria-pressed',false);pick.append(...opts);
 const row=el('div'),eye=btn('',()=>{key.type=key.type==='password'?'text':'password'},'tp');row.className='inrow';eye.setAttribute('aria-label','Tampilkan atau sembunyikan key');
-eye.innerHTML='<svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';row.append(key,eye);p.append(el('h2','Login admin'),pick,row,btn('Masuk',async()=>{try{const k=key.value.trim(),r=await fetch('/api/login?who='+who,{headers:{'x-admin-key':k}}),j=await r.json();if(!r.ok)throw Error(j.error);
+eye.innerHTML='<svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';row.append(key,eye);const lg_=el('img');lg_.src='/logo.png';lg_.alt='';p.append(lg_,el('h2','Login admin'),pick,row,btn('Masuk',async()=>{try{const k=key.value.trim(),r=await fetch('/api/login?who='+who,{headers:{'x-admin-key':k}}),j=await r.json();if(!r.ok)throw Error(j.error);
 sessionStorage.setItem('adm',j.token);await unlock(k,true);label();
 const o=el('div'),c=el('div');o.id='pop';c.className='card';c.append(el('h3','Berhasil masuk'),btn('Masuk ke dashboard',()=>{o.remove();panel()},'m go'));o.append(c);document.body.append(o)}catch(e){msg.textContent=/dikunci/.test(e.message)?e.message:'Gagal masuk. Key salah.'}},'m go'),btn('Kembali',()=>p.remove()),msg)}
-async function dash(p){const body=el('div');p.append(el('h2','Dashboard admin'),btn('Muat ulang',panel),btn('Kembali ke halaman awal',()=>p.remove()),btn('Log out',logout),body);body.textContent='Memuat...';
+async function dash(p){const body=el('div'),bar=el('div');bar.className='abar';bar.append(btn('Muat ulang',panel),btn('Halaman awal',()=>p.remove()),btn('Log out',logout));p.append(el('h2','Dashboard admin'),bar,body);body.textContent='Memuat...';
 try{const r=await fetch('/api/admin',{headers:{'x-admin-token':tok()}}),j=await r.json();if(r.status===401){sessionStorage.removeItem('adm');label();return panel()}if(!r.ok)throw Error(j.error);body.textContent='';
-const box=(t,rows)=>{const d=el('div');d.className='box';d.append(el('h3',t));for(const[a,b]of rows){const l=el('div');l.className='kv';l.append(el('span',a),el('b',String(b)));d.append(l)}body.append(d)},t=j.days[0],v=k=>t[k]||0;
-box('Pengunjung hari ini',[['Kunjungan',v('kunjungan')],['Pengunjung unik',t.unik]]);
-box('7 hari terakhir (kunjungan / unik)',j.days.map(d=>[d.tanggal,(d.kunjungan||0)+' / '+d.unik]));
-box('Keamanan hari ini',[['Kena batas permintaan',v('kena_limit')],['Login admin gagal',v('login_gagal')],['Link unduhan palsu',v('link_palsu')],['Coba akses alamat internal',v('akses_internal_ditolak')]]);
-box('Bug hari ini',[['Error server',v('error')],['Error di browser',v('bug_browser')]]);
-box('Pemeriksaan',Object.entries(j.checks).map(([a,b])=>[a,b?'Aman':'Cek']));
-box('Error terakhir',(j.errors.length?j.errors:['Belum ada']).map(e=>[e,'']))}catch(e){body.textContent=e.message}}
+const div=(c,t)=>{const d=el('div',t);d.className=c;return d},box=t=>{const d=div('acard');d.append(el('h3',t));body.append(d);return d},row=(d,a,b,c='')=>{const l=div('kv');l.append(el('span',a),el('b',String(b)));l.lastChild.className=c;d.append(l)},t=j.days[0],v=k=>t[k]||0;
+const tiles=div('tiles');for(const[n,l]of[[v('kunjungan'),'Kunjungan hari ini'],[t.unik||0,'Pengunjung unik']]){const d=div('tile');d.append(el('strong',String(n)),el('span',l));tiles.append(d)}body.append(tiles);
+const g=box('7 hari terakhir'),ch=div('chart'),max=Math.max(1,...j.days.map(d=>d.kunjungan||0));for(const d of [...j.days].reverse()){const c=div('col'),i=el('i');i.style.height=Math.round((d.kunjungan||0)/max*90)+'px';c.append(el('b',String(d.kunjungan||0)),i,el('span',d.tanggal.slice(3)+'/'+d.tanggal.slice(0,2)));ch.append(c)}g.append(ch);
+const vs=box('Pengunjung terbaru');if(!j.visitors?.length)vs.append(el('p','Belum ada catatan. Daftar terisi mulai kunjungan setelah update ini.'));for(const x of j.visitors||[]){const d=div('visit');d.append(el('b',x.hp+' · '+x.br),el('span',x.t+' WIB'),el('small',[x.kota,x.dari&&'dari '+x.dari].filter(Boolean).join(', ')||'Lokasi tidak diketahui'));vs.append(d)}
+const s=box('Keamanan hari ini');for(const[a,k]of[['Kena batas permintaan','kena_limit'],['Login admin gagal','login_gagal'],['Link unduhan palsu','link_palsu'],['Coba akses alamat internal','akses_internal_ditolak'],['Error server','error'],['Error di browser','bug_browser']])row(s,a,v(k));
+const c=box('Pemeriksaan');for(const[a,ok]of Object.entries(j.checks))row(c,a,ok?'Aman':'Cek',ok?'pill':'pill warn');
+const e=box('Error terakhir');for(const m of j.errors.length?j.errors:['Belum ada'])e.append(div('err',m))}catch(e){body.textContent=e.message}}
 $('set').append($('lg'));$('lg').style.width='100%';$('lg').onclick=panel;label();
 var conv;
 function sharpener(W,H){const c=new OffscreenCanvas(W,H),g=c.getContext('webgl'),p=g.createProgram();if(!g)throw Error('WebGL');
@@ -519,10 +539,11 @@ function serverText(){document.querySelectorAll('#t2 p,#t2 li,#t2 span,details p
 async function onServer(smooth){const r=await fetch('/api/ticket?k='+encodeURIComponent(hdKey)+'&d='+dev),t=await r.json();if(!r.ok)throw Error(t.error);if(!t.url)return false;
 const step=(p,m)=>{$('bar').value=p;$('pct').textContent=Math.round(p*100)+'%';if(m)say(m)};
 const id=await new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('POST',t.url+'/upload?mode='+(smooth?2:1)+'&t='+t.ticket);conv={cancel:()=>x.abort()};
-x.upload.onprogress=e=>step(e.loaded/e.total,'Mengunggah video...');x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch{}x.status===200?ok(j.id):no(Error(j.error||'Server menolak (HTTP '+x.status+')'))};x.onerror=()=>no(Error('Server video tidak bisa dihubungi'));x.onabort=()=>no(Error('Dibatalkan'));x.send(src)});
+x.upload.onprogress=e=>step(e.loaded/e.total,'Mengunggah video...');x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch{}x.status===200&&j.id?ok(j.id):x.status>=500||!j.error?ok(null):no(Error(j.error))};x.onerror=()=>ok(null);x.onabort=()=>no(Error('Dibatalkan'));x.send(src)});
+if(!id){conv=null;$('bar').value=0;$('pct').textContent='';say('Server video tidak bisa dipakai, diproses di HP. Jangan tutup halaman...');return false}
 conv={cancel:()=>fetch(t.url+'/x/'+id,{method:'DELETE'})};
 for(;;){await new Promise(z=>setTimeout(z,2000));if(cancelled)return true;const s=await(await fetch(t.url+'/status/'+id)).json();if(s.error||s.state==='gagal')throw Error('Server gagal memproses video ini');step(s.progress,s.state==='antre'?'Menunggu antrean...':'Diproses server...');if(s.state==='selesai')break}
-say('Mengambil hasil...');const blob=await(await fetch(t.url+'/file/'+id)).blob();fetch(t.url+'/x/'+id,{method:'DELETE'});if(cancelled)return true;
+say('Mengambil hasil...');const res=await fetch(t.url+'/file/'+id);if(!res.ok)throw Error('Hasil gagal diambil dari server. Jatah tidak terpakai, coba lagi.');const blob=await res.blob();fetch(t.url+'/x/'+id,{method:'DELETE'});if(cancelled)return true;
 await quota('');out=new File([blob],'savekit-eight-'+Math.random().toString(36).slice(2,8)+'.mp4',{type:'video/mp4'});show(out);$('pv').scrollIntoView({behavior:'smooth'});say('Selesai, '+mb(out.size)+'.');$('save').hidden=false;return true}
 
 {const set_=$('set'),I=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
@@ -539,8 +560,7 @@ $('setbtn').onclick=()=>open_(set_.hidden);x.onclick=veil.onclick=()=>open_(fals
 $('dark').onchange=e=>{th.b=e.target.checked?'Gelap':'Terang';paint()};
 home.onclick=()=>{open_(false);document.querySelector('nav [data-t="t1"]').click();scrollTo({top:0,behavior:'smooth'})};
 $('lg').onclick=()=>{open_(false);panel()};}
-document.querySelectorAll('section .box').forEach(b=>{if(b.closest('#gate,#flock,#pr'))return;const h=b.querySelector(':scope>h3');if(!h||!/^(Cara|Sebelum|Apa)/.test(h.textContent))return;
-const d=el('details'),m=el('summary',h.textContent);h.remove();b.querySelectorAll(':scope>p').forEach(q=>b.before(q));d.append(m,...b.childNodes);b.replaceWith(d)});
+
 $('lg').insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="M3 8l5 4 4-7 4 7 5-4-2 11H5z"/></svg>');
 new MutationObserver(()=>{if(!$('lg').querySelector('svg'))$('lg').insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="M3 8l5 4 4-7 4 7 5-4-2 11H5z"/></svg>')}).observe($('lg'),{childList:true});
 </script></html>
