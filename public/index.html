@@ -343,7 +343,7 @@ let{pick,res}=await probeEnc(W,H,br,fps);if(hw){const codec=ENC_CODECS.find(x=>r
 // teks digambar sekali, lalu ditempel ke setiap frame
 const ov=new OffscreenCanvas(W,H),frame=new OffscreenCanvas(W,H),fx=frame.getContext('2d');draw(ov.getContext('2d'));draw();
 const ac=at?await at.getCodec():null,output=new M.Output({format:new M.Mp4OutputFormat({fastStart:false}),target:new M.BufferTarget()});
-const c=await M.Conversion.init({input,output,showWarnings:false,video:{codec:'avc',forceTranscode:true,frameRate:fps,bitrate:br,processedWidth:W,processedHeight:H,process:f=>{f.draw(fx,0,0,W,H);fx.drawImage(ov,0,0);return frame}},audio:!at?{discard:true}:['aac','opus','mp3'].includes(ac)?{codec:ac}:{codec:'aac',bitrate:192e3,forceTranscode:true}});
+const c=await M.Conversion.init({input,output,showWarnings:false,video:{codec:'avc',forceTranscode:true,width:W,height:H,fit:'fill',frameRate:fps,bitrate:br,processedWidth:W,processedHeight:H,process:f=>{f.draw(fx,0,0,W,H);fx.drawImage(ov,0,0);return frame}},audio:!at?{discard:true}:['aac','opus','mp3'].includes(ac)?{codec:ac}:{codec:'aac',bitrate:192e3,forceTranscode:true}});
 if(!c.isValid||c.discardedTracks.some(d=>d.track.id===vt.id||(at&&d.track.id===at.id)))throw Error(c.discardedTracks.map(d=>d.track.type+': '+d.reason).join(', ')||'format tidak didukung');
 c.onProgress=p=>$('fm').textContent='Memproses '+Math.round(p*100)+'%, jangan pindah aplikasi.';await c.execute();return new Blob([output.target.buffer],{type:'video/mp4'})}
 async function recVideo(){const type=REC_MIMES.find(t=>window.MediaRecorder?.isTypeSupported(t));if(!type||!cv.captureStream)return $('fm').textContent='HP atau browser ini tidak bisa merekam video. Coba pakai Chrome.';
@@ -357,7 +357,7 @@ const paint=()=>{rx.drawImage(v,0,0,rc.width,rc.height);rx.drawImage(ov,0,0)},lo
 stream=new MediaStream([...rc.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);const parts=[];
 r=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:5e6,audioBitsPerSecond:128000});r.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
 await new Promise((ok,no)=>{recording=m=>no(Error(m));document.addEventListener('visibilitychange',hide);v.onended=ok;r.onerror=()=>no(Error('Rekaman gagal.'));let last=-1;v.ontimeupdate=()=>{const s=Math.floor(v.currentTime);if(s!==last&&isFinite(v.duration)){last=s;$('fm').textContent=why+' Memproses '+Math.round(s/v.duration*100)+'%, jangan pindah aplikasi.'}};r.start();v.play().then(loop,no)});
-await new Promise(ok=>{r.onstop=ok;r.stop()});const t=type.split(';')[0],b=new Blob(parts,{type:t});if(!b.size)throw Error('Hasil video kosong. Coba video lain.');
+v.ontimeupdate=null;await new Promise(ok=>{r.onstop=ok;r.stop()});const t=type.split(';')[0],b=new Blob(parts,{type:t});if(!b.size)throw Error('Hasil video kosong. Coba video lain.');
 $('fm').textContent=why;result(b,'nick-ff.'+(t==='video/webm'?'webm':'mp4'))}
 catch(e){$('fm').textContent=e.message||'Video gagal diproses.'}
 finally{live=false;document.removeEventListener('visibilitychange',hide);v.pause();if(r&&r.state!=='inactive')r.stop();stream?.getTracks().forEach(x=>x.stop());ac?.close()}}
