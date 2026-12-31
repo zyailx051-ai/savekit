@@ -172,11 +172,15 @@ body #set.box :is(#home,#lg,#adm)::after{content:'>';margin-left:auto;font-weigh
 .visit{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}.visit small{grid-column:1/-1;color:var(--mute)}
 .kv .pill{padding:1px 10px;border-radius:99px;border:1px solid var(--a)}.kv .warn{color:#fbbf24;border-color:#fbbf24}
 .err{font:11px/1.5 monospace;word-break:break-word;padding:7px 0;border-bottom:1px solid var(--line)}
+.inrow .eye svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.eye .off{display:none}.eye.see .off{display:block}
+#panel .inrow{margin-top:10px}#panel .inrow input{margin:0}#panel .inrow .eye{width:52px;min-height:50px;margin:0}
+#own{width:100%;margin-top:12px}#resv{width:100%;max-height:70vh;border-radius:14px}
 </style>
 <main><header><img class="brand" src="/logo.png" alt=""><span class="wm">Save<i>Kit</i></span><button type="button" id="setbtn" aria-label="Pengaturan tampilan" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M14 4v6M6 14v6"/></svg></button></header>
 <div id="set" class="box" hidden><h3>Warna tombol</h3><div class="sw" id="cols"></div><h3>Latar belakang</h3><div class="sw" id="bgs"></div></div>
 <h2 class="hero">Simpan, cek, dan siapkan kontenmu</h2><p>Download TikTok, bikin nick FF, cari preset, dan siapkan video. Tanpa daftar akun.</p>
-<nav><button data-t="t1" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg>Downloader<small>Video, foto, MP3</small></button><button data-t="t3" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1m2 4a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>Bypass Link<small>Cek tujuan asli</small></button><button data-t="t4" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16m-4 0h8"/></svg>Nick FF<small>Tulis di mentahan</small></button><button data-t="t2" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM10 9l5 3-5 3z"/></svg>Bypass HD<small>Siapkan untuk TikTok</small></button><button data-t="t5" id="n5" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/></svg>Beli AM<small>Rp159.000 / tahun</small></button><button data-t="t6" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01"/></svg>Foto HD<small>Perjelas foto</small></button><button data-t="t7" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg>Cari Preset<small>Dari link TikTok</small></button></nav><section id="t1"><h2>Downloader</h2><div class="chips"><span>Tanpa watermark</span><span>Foto slideshow</span><span>MP3</span></div><p>Tempel link video atau foto, lalu pilih format.</p>
+<nav><button data-t="t1" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg>Downloader<small>Video, foto, MP3</small></button><button data-t="t3" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1m2 4a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>Bypass Link<small>Cek tujuan asli</small></button><button data-t="t4" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16m-4 0h8"/></svg>Nick FF<small>Foto atau video</small></button><button data-t="t2" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM10 9l5 3-5 3z"/></svg>Bypass HD<small>Siapkan untuk TikTok</small></button><button data-t="t5" id="n5" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/></svg>Beli AM<small>Rp159.000 / tahun</small></button><button data-t="t6" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01"/></svg>Foto HD<small>Perjelas foto</small></button><button data-t="t7" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg>Cari Preset<small>Dari link TikTok</small></button></nav><section id="t1"><h2>Downloader</h2><div class="chips"><span>Tanpa watermark</span><span>Foto slideshow</span><span>MP3</span></div><p>Tempel link video atau foto, lalu pilih format.</p>
 <form id="f"><input id="url" type="url" required placeholder="https://" aria-label="Link"><p id="plat" hidden></p>
 <div class="row"><button type="button" id="paste"><svg viewBox="0 0 24 24"><path d="M9 4h6v3H9zM9 5H5v16h14V5h-4"/></svg>Tempel</button>
 <button id="go"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Cek link</button></div></form>
@@ -187,7 +191,7 @@ body #set.box :is(#home,#lg,#adm)::after{content:'>';margin-left:auto;font-weigh
 <p id="bm" role="alert"></p><a class="dl" id="manual" hidden target="_blank" rel="noopener noreferrer">Buka manual di browser</a><div id="br" hidden><p id="bt"></p><div class="row"><button id="copy">Salin</button><a class="dl" id="open" target="_blank" rel="noopener noreferrer">Buka</a></div></div>
 <div class="box"><h3>Domain didukung</h3><p>Pengalihan biasa: bit.ly, tinyurl.com, is.gd, v.gd, t.co, rb.gy.<br>Lewat mesin terpisah: sfl.gl, bicolink.com (bisa gagal jika ada captcha atau diblokir).</p></div></section>
 <section id="t4" hidden><h2>Nick FF</h2><div class="row3 modes2"><button data-md="0" aria-pressed="true">Nick di Lobby</button><button data-md="1" aria-pressed="false">Profil FF</button></div>
-<div id="nkbody"><div class="row3"><button id="tp0">Mentahan 1</button><button id="tp1">Mentahan 2</button><button id="own">Foto sendiri</button></div><input type="file" id="ownf" accept="image/*" hidden>
+<div id="nkbody"><button type="button" id="own" class="m go">Upload foto / video</button><input type="file" id="ownf" accept="image/*,video/*" hidden>
 <canvas id="cv" hidden></canvas><p id="fm" role="status"></p>
 <div id="nk" hidden><div id="items"></div><input id="tx" maxlength="40" aria-label="Teks">
 <div id="ed"><div id="main"><output id="val"></output><div id="track">Geser di sini untuk memindahkan teks</div><div id="ruler" hidden>Geser kanan besarkan, kiri kecilkan</div></div>
@@ -199,7 +203,7 @@ body #set.box :is(#home,#lg,#adm)::after{content:'>';margin-left:auto;font-weigh
 <div class="sr"><span>Alpha</span><div class="rl" data-r="op"></div><output id="o_op"></output></div>
 <div class="sr"><span>Posisi</span><div class="rl" data-r="xy"></div><div class="xy"><label>X<input type="number" id="sx"></label><label>Y<input type="number" id="sy"></label></div></div></div>
 <button id="mk" class="m go">Bikin</button></div></div>
-<div id="rv" hidden><button class="m" id="bk">&#8592; Kembali edit</button><img id="res" alt="Hasil"><button id="dl4" class="m go">Download</button></div></section>
+<div id="rv" hidden><button class="m" id="bk">&#8592; Kembali edit</button><img id="res" alt="Hasil"><video id="resv" controls playsinline hidden></video><button id="dl4" class="m go">Download</button></div></section>
 <section id="t5" hidden><h2>Beli AM Premium</h2><p><b>Alight Motion Premium 1 tahun</b>, diaktifkan manual oleh admin lewat <b>langganan resmi</b>.</p><p id="amp" class="price">Rp159.000 / 1 tahun</p>
 <div class="box"><h3>Cara beli</h3><ul><li>Tap <b>Beli sekarang</b>, chat admin terbuka di WhatsApp.</li><li>Tanyakan <b>cara aktivasi dan masa aktif</b> sebelum bayar.</li><li>Bayar, lalu tunggu diproses admin.</li><li><b>Jangan kirim password atau kode OTP</b> ke siapa pun.</li></ul></div><p id="amoff">Pemesanan belum dibuka.</p><div id="amon" hidden><a class="dl" id="am" target="_blank" rel="noopener">Beli sekarang</a></div></section>
 <section id="t6" hidden><h2>Foto HD</h2><p>Perbesar sampai 2x dan pertajam foto, diproses di HP. Detail yang sudah hilang tidak bisa dikembalikan.</p>
@@ -299,14 +303,10 @@ for(const k in F)new FontFace(k,`url(${F[k]})`).load().then(f=>{document.fonts.a
 const I=(label,v,x,y,sz,co,fn,o={})=>({label,v,x,y,sz,co,fn,al:'center',pre:'',sh:{on:true,col:'#000000',op:100,x:3,y:3,bl:4},...o});
 const flat={on:false,col:'#000000',op:100,x:3,y:3,bl:4};
 const P=(label,v,x,y,sz,co,fn,o={})=>I(label,v,x,y,sz,co,fn,{al:'left',sh:{...flat},...o});
-const T=[[
-['/mentahan/1.jpg',()=>[I('Nick 1','',.51,.864,49,'#e6e6e6','ffold'),I('Nick 2','',.5,.95,49,'#e6e6e6','ffold')]],
-['/mentahan/2.jpg',()=>[I('Nick 1','',.2,.797,41,'#f9bd45','ffgff'),I('Nick 2','',.819,.723,41,'#f9bd45','ffgff')]]],[
-['/mentahan/p1.jpg',()=>{const f='ffold';return[P('Nick','',.48,.177,52,'#222222',f)]}],
-['/mentahan/p2.jpg',()=>{const f='ffgff';return[P('Nick','',.359,.201,46,'#222222',f)]}]]];
 let bg,items=[],make,sel=0,md=0,blob,sizing=false,last;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),cur=()=>items[sel];
-function draw(){if(!bg)return;cv.width=bg.naturalWidth;cv.height=bg.naturalHeight;cx.drawImage(bg,0,0);const u=cv.width/1000;
+function draw(){if(!bg)return;const vw=bg.videoWidth,sw=vw||bg.naturalWidth,sh=bg.videoHeight||bg.naturalHeight,r=vw?Math.min(1,1920/Math.max(sw,sh)):1,W=Math.round(sw*r/2)*2,H=Math.round(sh*r/2)*2;
+if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}cx.clearRect(0,0,W,H);cx.drawImage(bg,0,0,W,H);const u=cv.width/1000;
 for(const t of items){if(!t.v)continue;cx.save();cx.textAlign=t.al;cx.textBaseline='middle';cx.font=`${t.sz*u}px ${t.fn},sans-serif`;cx.fillStyle=t.co;const h=t.sh;
 if(h.on){const n=parseInt(h.col.slice(1),16);cx.shadowColor=`rgba(${n>>16},${n>>8&255},${n&255},${h.op/100})`;const k=cv.width/1080;cx.shadowBlur=h.bl*k;cx.shadowOffsetX=h.x*k;cx.shadowOffsetY=h.y*k}
 cx.fillText(t.pre+t.v,t.x*cv.width,t.y*cv.height);cx.restore()}}
@@ -315,11 +315,31 @@ function sync(){const t=cur();$('tx').value=t.v;$('tx').placeholder=t.label;$('c
 [...$('items').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===sel));info()}
 function choose(i){sel=i;sync()}
 function fill(){$('items').hidden=items.length<2;$('items').replaceChildren(...items.map((t,i)=>{const b=el('button',t.label);b.type='button';b.onclick=()=>choose(i);return b}));choose(0)}
-function load(src,f){const i=new Image();i.onload=()=>{bg=i;make=f;items=f();cv.hidden=false;$('nk').hidden=false;$('fm').textContent='';fill();draw();info()};i.onerror=()=>$('fm').textContent='Foto gagal dimuat. Cek folder public/mentahan.';i.src=src}
-$('tp0').onclick=()=>load(...T[md][0]);$('tp1').onclick=()=>load(...T[md][1]);
-$('own').onclick=()=>$('ownf').click();$('ownf').onchange=()=>{const f=$('ownf').files[0];if(f)load(URL.createObjectURL(f),md?()=>[I('Nick','',.5,.4,45,'#e6e6e6','ffgff')]:()=>[I('Nick 1','',.5,.8,45,'#e6e6e6','ffgff'),I('Nick 2','',.5,.9,45,'#e6e6e6','ffgff')])};
+let vsrc='',recording=null;
+function ready(el_,f){bg=el_;make=f;items=f();cv.hidden=false;$('nk').hidden=false;$('fm').textContent='';fill();draw();info()}
+(function live(){if(bg&&bg.videoWidth)draw();requestAnimationFrame(live)})();
+function drop(){if(bg&&bg.pause)bg.pause();bg=null;vsrc='';cv.hidden=true;$('nk').hidden=true}
+$('own').onclick=()=>{$('ownf').value='';$('ownf').click()};
+$('ownf').onchange=()=>{const file=$('ownf').files[0];if(!file)return;if(file.size>200*1048576)return $('fm').textContent='Ukuran melebihi 200 MB.';drop();
+const f=md?()=>[I('Nick','',.5,.4,45,'#e6e6e6','ffgff')]:()=>[I('Nick 1','',.5,.8,45,'#e6e6e6','ffgff'),I('Nick 2','',.5,.9,45,'#e6e6e6','ffgff')],src=URL.createObjectURL(file),bad=()=>$('fm').textContent='File tidak bisa dibuka di HP ini.';
+$('fm').textContent='Membuka file...';
+if(file.type.startsWith('video/')){const v=el('video');v.muted=v.loop=v.playsInline=true;v.preload='auto';v.onloadeddata=()=>{v.onloadeddata=null;vsrc=src;ready(v,f);v.play().catch(()=>{})};v.onerror=bad;v.src=src;v.load()}
+else{const i=new Image();i.onload=()=>ready(i,f);i.onerror=bad;i.src=src}};
+function result(b,name){blob=b;blob.fname=name;const isV=b.type.startsWith('video'),link=URL.createObjectURL(b);$('res').hidden=isV;$('resv').hidden=!isV;$(isV?'resv':'res').src=link;$('dl4').dataset.href=link;$('rv').hidden=false;history.pushState({r:2},'');document.body.classList.add('res2');scrollTo(0,0)}
+async function makeVideo(){const type=REC_MIMES.find(t=>window.MediaRecorder?.isTypeSupported(t));if(!type||!cv.captureStream)return $('fm').textContent='HP atau browser ini tidak bisa merekam video. Coba pakai Chrome.';
+const prev=bg,v=el('video');let ac,stream,r;const lock=on=>{$('mk').disabled=on;$('nkbody').style.pointerEvents=on?'none':'';document.querySelectorAll('[data-md]').forEach(x=>x.disabled=on)};
+const hide=()=>{if(document.hidden)recording?.('Proses berhenti karena pindah aplikasi. Ulangi.')};lock(true);recording=()=>{};
+try{prev.pause();ac=new AudioContext();v.playsInline=true;v.preload='auto';v.src=vsrc;await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(Error('Video tidak terbaca.'));v.load()});
+const dest=ac.createMediaStreamDestination();ac.createMediaElementSource(v).connect(dest);await ac.resume();bg=v;draw();
+stream=new MediaStream([...cv.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);const parts=[];
+r=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:8e6,audioBitsPerSecond:192000});r.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
+await new Promise((ok,no)=>{recording=m=>no(Error(m));document.addEventListener('visibilitychange',hide);v.onended=ok;r.onerror=()=>no(Error('Rekaman gagal.'));v.ontimeupdate=()=>$('fm').textContent=isFinite(v.duration)?'Memproses '+Math.round(v.currentTime/v.duration*100)+'%, jangan pindah aplikasi.':'Memproses, jangan pindah aplikasi.';r.start(1000);v.play().catch(no)});
+await new Promise(ok=>{r.onstop=ok;r.stop()});const t=type.split(';')[0],b=new Blob(parts,{type:t});if(!b.size)throw Error('Hasil video kosong. Coba video lain.');
+$('fm').textContent='';result(b,'nick-ff.'+(t==='video/webm'?'webm':'mp4'))}
+catch(e){$('fm').textContent=e.message||'Video gagal diproses.'}
+finally{recording=null;document.removeEventListener('visibilitychange',hide);v.pause();if(r&&r.state!=='inactive')r.stop();stream?.getTracks().forEach(x=>x.stop());ac?.close();bg=prev;prev.play().catch(()=>{});lock(false)}}
 document.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{const n=+b.dataset.md;if(n===md)return;md=n;document.querySelectorAll('[data-md]').forEach(x=>x.setAttribute('aria-pressed',x===b));
-bg=null;cv.hidden=true;$('nk').hidden=true;$('tp0').textContent=n?'FF Old':'Mentahan 1';$('tp1').textContent=n?'FF New':'Mentahan 2';$('ownf').value='';
+drop();$('ownf').value='';$('fm').textContent='';
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches)$('nkbody').animate([{transform:`translateX(${n?100:-100}%)`,opacity:0},{transform:'none',opacity:1}],{duration:380,easing:'cubic-bezier(.2,.8,.2,1)'})});
 const set=(id,fn)=>$(id).addEventListener('input',e=>{if(!cur())return;fn(cur(),e.target);draw()});
 set('tx',(t,e)=>t.v=e.value);set('co',(t,e)=>t.co=e.value);set('fn',(t,e)=>t.fn=e.value);set('son',(t,e)=>t.sh.on=e.checked);set('scol',(t,e)=>t.sh.col=e.value);
@@ -330,16 +350,16 @@ r.onpointermove=e=>{if(!cur()||!r.hasPointerCapture(e.pointerId))return;const h=
 if(r.dataset.r==='bl')h.bl=clamp(h.bl+dx,0,60);else if(r.dataset.r==='op')h.op=clamp(h.op+dx*2,0,100);else{h.x=clamp(h.x+dx,-60,60);h.y=clamp(h.y+dy,-60,60)}
 r.style.backgroundPositionX=e.clientX+'px';shadow();draw()}});
 document.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{if(cur()){cur().co=x.dataset.c;$('co').value=x.dataset.c;draw()}});
-function panel(v){sizing=v;$('track').hidden=v;$('ruler').hidden=!v;$('mv').setAttribute('aria-pressed',!v);$('sc').setAttribute('aria-pressed',v);info()}
-$('mv').onclick=()=>panel(false);$('sc').onclick=()=>panel(true);
+function nkPanel(v){sizing=v;$('track').hidden=v;$('ruler').hidden=!v;$('mv').setAttribute('aria-pressed',!v);$('sc').setAttribute('aria-pressed',v);info()}
+$('mv').onclick=()=>nkPanel(false);$('sc').onclick=()=>nkPanel(true);
 for(const id of['track','ruler']){const p=$(id);p.onpointerdown=e=>{p.setPointerCapture(e.pointerId);last=[e.clientX,e.clientY]};
 p.onpointermove=e=>{const t=cur();if(!t||!p.hasPointerCapture(e.pointerId))return;const dx=e.clientX-last[0],dy=e.clientY-last[1];last=[e.clientX,e.clientY];
 if(sizing){t.sz=clamp(t.sz+dx/4,10,150);p.style.backgroundPositionX=e.clientX+'px'}else{t.x=clamp(t.x+dx/900,0,1);t.y=clamp(t.y+dy/900*cv.width/cv.height,0,1)}draw();info()}}
 $('rst').onclick=()=>{if(!cur())return;const n=make()[sel];n.v=cur().v;items[sel]=n;sync();draw()};
 $('bk').onclick=()=>history.back();
-addEventListener('popstate',()=>{document.body.classList.remove('res2');$('rv').hidden=true});
-$('mk').onclick=()=>{if(!bg||!items.some(t=>t.v))return $('fm').textContent='Isi teksnya dulu.';draw();cv.toBlob(b=>{blob=b;$('res').src=URL.createObjectURL(b);$('rv').hidden=false;history.pushState({r:2},'');document.body.classList.add('res2');scrollTo(0,0)},'image/jpeg',.95)};
-$('dl4').onclick=async()=>{const f=new File([blob],'nick-ff.jpg',{type:'image/jpeg'});if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]})){try{return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return}}const a=el('a');a.href=$('res').src;a.download=f.name;a.click()};
+addEventListener('popstate',()=>{document.body.classList.remove('res2');$('rv').hidden=true;$('resv').pause()});
+$('mk').onclick=()=>{if(!bg||!items.some(t=>t.v))return $('fm').textContent='Isi teksnya dulu.';if(vsrc)return makeVideo();draw();cv.toBlob(b=>result(b,'nick-ff.jpg'),'image/jpeg',.95)};
+$('dl4').onclick=async()=>{const f=new File([blob],blob.fname,{type:blob.type});if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]})){try{return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return}}const a=el('a');a.href=$('dl4').dataset.href;a.download=f.name;a.click()};
 let dev='';try{dev=localStorage.getItem('hddev')||''}catch{}if(!dev){dev=Math.random().toString(36).slice(2)+Date.now().toString(36);try{localStorage.setItem('hddev',dev)}catch{}}
 let hdKey='';
 async function quota(peek){const r=await fetch('/api/use?k='+encodeURIComponent(hdKey)+'&d='+dev+peek),j=await r.json();if(!r.ok)throw Object.assign(Error(j.error),{q:1});
@@ -415,7 +435,7 @@ if(l.type==='xml')d.append(el('small','Setelah diunduh, tap file .xml lalu buka 
 if(desc)box('Deskripsi video',desc)}catch{$('pm').textContent='Preset tidak ditemukan.'}bar.hidden=true;b.disabled=false};
 const H={t1:['Simpan video, foto slideshow, dan MP3 dari TikTok.',['<b>Salin link</b> video di TikTok','Tap <b>Tempel</b>, lalu <b>Cek link</b>','Pilih format yang mau diunduh']],
 t3:['Lihat <b>tujuan asli</b> shortlink sebelum dibuka.',['Tempel shortlink','Tap <b>Buka tujuan asli</b>','Periksa alamatnya, baru <b>Salin</b> atau <b>Buka</b>']],
-t4:['Tulis nick di <b>mentahan lobby</b> atau <b>profil FF</b>.',['Pilih jenis dan mentahan','Ketik nick, lalu geser atau besarkan','Tap <b>Bikin</b>, lalu <b>Download</b>']],
+t4:['Tulis nick FF di <b>foto</b> atau <b>video</b> kamu sendiri.',['Pilih jenis, lalu <b>Upload foto / video</b>','Ketik nick, lalu geser atau besarkan','Tap <b>Bikin</b>. Video diproses selama durasinya, <b>jangan pindah aplikasi</b>','Tap <b>Download</b>']],
 t2:['Siapkan video sebelum upload. Butuh <b>key</b>, jatah <b>3x sehari</b>.',['Ambil key sekali, lalu <b>tersimpan di HP ini</b> selama data browser tidak dihapus','Pilih mode dan video (maksimal <b>200 MB</b>)','Tunggu sampai selesai, lalu <b>Download</b>','TikTok <b>tetap bisa mengompres</b> video']],
 t7:['Cari link preset dari deskripsi, komentar, balasan, dan bio pembuat.',['Tempel link TikTok','Tap <b>Cari preset</b> dan <b>jangan tutup halaman</b>','Video dengan banyak komentar butuh beberapa menit']]};
 for(const k in H){const d=el('div');d.className='box';d.innerHTML='<p>'+H[k][0]+'</p><h3>Cara pakai</h3><ul>'+H[k][1].map(x=>'<li>'+x+'</li>').join('')+'</ul>';$(k).append(d)}
@@ -429,8 +449,8 @@ function logout(){try{sessionStorage.removeItem('adm');localStorage.removeItem('
 function panel(){$('panel')?.remove();const p=el('div');p.id='panel';document.body.append(p);tok()?dash(p):login(p)}
 function login(p){let who=1;const pick=el('div'),key=el('input'),msg=el('p');pick.className='row3';key.type='password';key.placeholder='Key admin';key.autocomplete='off';
 const opts=[1,2].map(n=>btn('Admin '+n,()=>{who=n;opts.forEach((b,i)=>b.setAttribute('aria-pressed',i===n-1))}));opts[0].setAttribute('aria-pressed',true);opts[1].setAttribute('aria-pressed',false);pick.append(...opts);
-const row=el('div'),eye=btn('',()=>{key.type=key.type==='password'?'text':'password'},'tp');row.className='inrow';eye.setAttribute('aria-label','Tampilkan atau sembunyikan key');
-eye.innerHTML='<svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';row.append(key,eye);const lg_=el('img');lg_.src='/logo.png';lg_.alt='';p.append(lg_,el('h2','Login admin'),pick,row,btn('Masuk',async()=>{try{const k=key.value.trim(),r=await fetch('/api/login?who='+who,{headers:{'x-admin-key':k}}),j=await r.json();if(!r.ok)throw Error(j.error);
+const row=el('div'),eye=btn('',()=>{const see=key.type==='password';key.type=see?'text':'password';eye.classList.toggle('see',see)},'tp eye');row.className='inrow';eye.setAttribute('aria-label','Tampilkan atau sembunyikan key');
+eye.innerHTML='<svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="off" d="M4 20 20 4"/></svg>';row.append(key,eye);const lg_=el('img');lg_.src='/logo.png';lg_.alt='';p.append(lg_,el('h2','Login admin'),pick,row,btn('Masuk',async()=>{try{const k=key.value.trim(),r=await fetch('/api/login?who='+who,{headers:{'x-admin-key':k}}),j=await r.json();if(!r.ok)throw Error(j.error);
 sessionStorage.setItem('adm',j.token);await unlock(k,true);label();
 const o=el('div'),c=el('div');o.id='pop';c.className='card';c.append(el('h3','Berhasil masuk'),btn('Masuk ke dashboard',()=>{o.remove();panel()},'m go'));o.append(c);document.body.append(o)}catch(e){msg.textContent=/dikunci/.test(e.message)?e.message:'Gagal masuk. Key salah.'}},'m go'),btn('Kembali',()=>p.remove()),msg)}
 async function dash(p){const body=el('div'),bar=el('div');bar.className='abar';bar.append(btn('Muat ulang',panel),btn('Halaman awal',()=>p.remove()),btn('Log out',logout));p.append(el('h2','Dashboard admin'),bar,body);body.textContent='Memuat...';
