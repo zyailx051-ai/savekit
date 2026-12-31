@@ -175,6 +175,13 @@ module.exports = async (req, res) => {
     if (n > (file ? 120 : 20)) return send(res, 429, { error: 'Terlalu banyak permintaan. Coba lagi 1 menit.' });
     if (path === '/api/visit') {
       await stat('kunjungan');
+      // Catatan pengunjung: tanpa nama dan tanpa alamat IP
+      const ua = String(req.headers['user-agent'] || ''), pick = list => (list.find(([r]) => r.test(ua)) || [0, 'Lainnya'])[1];
+      let kota = '', dari = '';
+      try { kota = [decodeURIComponent(req.headers['x-vercel-ip-city'] || ''), req.headers['x-vercel-ip-country']].filter(Boolean).join(', '); } catch {}
+      try { const h = new URL(u.searchParams.get('r')).hostname; if (h !== req.headers.host) dari = h.slice(0, 60); } catch {}
+      const v = { t: new Date(Date.now() + 7 * 36e5).toISOString().slice(5, 16).replace('T', ' '), hp: pick([[/iPhone|iPad/, 'iPhone/iPad'], [/Android/, 'Android'], [/Windows/, 'Windows'], [/Mac OS/, 'Mac'], [/Linux/, 'Linux']]), br: pick([[/TikTok|musical_ly|BytedanceWebview/i, 'TikTok'], [/Instagram/, 'Instagram'], [/SamsungBrowser/, 'Samsung Internet'], [/Edg/, 'Edge'], [/OPR|Opera/, 'Opera'], [/Firefox|FxiOS/, 'Firefox'], [/Chrome|CriOS/, 'Chrome'], [/Safari/, 'Safari']]), kota, dari };
+      await redis('LPUSH', 'visits', JSON.stringify(v)).then(() => redis('LTRIM', 'visits', 0, 49)).then(() => redis('EXPIRE', 'visits', 2592000)).catch(() => {});
       await redis('PFADD', 'uv:' + dayKey(), mac(ip).slice(0, 16)).then(() => redis('EXPIRE', 'uv:' + dayKey(), 2592000)).catch(() => {});
       return send(res, 200, {});
     }
@@ -200,7 +207,8 @@ module.exports = async (req, res) => {
       }
       const tikwm = await fetch('https://www.tikwm.com/', { signal: AbortSignal.timeout(6000) }).then(r => r.status < 500, () => false);
       const checks = { 'Database': true, 'TikWM bisa dihubungi': tikwm, 'SIGN_SECRET 32+ karakter': String(SECRET).length >= 32, 'Webhook bot diamankan': !!process.env.TG_SECRET, 'Link iklan diatur': !!(process.env.SHORT_LINK && process.env.CLAIM_CODE) };
-      return send(res, 200, { days, checks, errors: await redis('LRANGE', 'errs', 0, 29) });
+      const visitors = (await redis('LRANGE', 'visits', 0, 49) || []).map(x => JSON.parse(x));
+      return send(res, 200, { days, checks, visitors, errors: await redis('LRANGE', 'errs', 0, 29) });
     }
     if (path === '/api/info') {
       const t = checkUrl(u.searchParams.get('url'));
