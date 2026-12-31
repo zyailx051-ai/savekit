@@ -175,7 +175,7 @@ body #set.box :is(#home,#lg,#adm)::after{content:'>';margin-left:auto;font-weigh
 .inrow .eye svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .eye .off{display:none}.eye.see .off{display:block}
 #panel .inrow{margin-top:10px}#panel .inrow input{margin:0}#panel .inrow .eye{width:52px;min-height:50px;margin:0}
-#own{width:100%;margin-top:12px}#resv{width:100%;max-height:70vh;border-radius:14px}
+#own{width:100%;margin-top:12px}#vp{width:100%;margin-top:10px}#vp[hidden]{display:none}#resv{width:100%;max-height:70vh;border-radius:14px}
 </style>
 <main><header><img class="brand" src="/logo.png" alt=""><span class="wm">Save<i>Kit</i></span><button type="button" id="setbtn" aria-label="Pengaturan tampilan" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M14 4v6M6 14v6"/></svg></button></header>
 <div id="set" class="box" hidden><h3>Warna tombol</h3><div class="sw" id="cols"></div><h3>Latar belakang</h3><div class="sw" id="bgs"></div></div>
@@ -192,7 +192,7 @@ body #set.box :is(#home,#lg,#adm)::after{content:'>';margin-left:auto;font-weigh
 <div class="box"><h3>Domain didukung</h3><p>Pengalihan biasa: bit.ly, tinyurl.com, is.gd, v.gd, t.co, rb.gy.<br>Lewat mesin terpisah: sfl.gl, bicolink.com (bisa gagal jika ada captcha atau diblokir).</p></div></section>
 <section id="t4" hidden><h2>Nick FF</h2><div class="row3 modes2"><button data-md="0" aria-pressed="true">Nick di Lobby</button><button data-md="1" aria-pressed="false">Profil FF</button></div>
 <div id="nkbody"><button type="button" id="own" class="m go">Upload foto / video</button><input type="file" id="ownf" accept="image/*,video/*" hidden>
-<canvas id="cv" hidden></canvas><p id="fm" role="status"></p>
+<canvas id="cv" hidden></canvas><button type="button" id="vp" class="m" hidden>&#9654; Putar video</button><p id="fm" role="status"></p>
 <div id="nk" hidden><div id="items"></div><input id="tx" maxlength="40" aria-label="Teks">
 <div id="ed"><div id="main"><output id="val"></output><div id="track">Geser di sini untuk memindahkan teks</div><div id="ruler" hidden>Geser kanan besarkan, kiri kecilkan</div></div>
 <div id="side"><button id="mv" aria-pressed="true" aria-label="Pindahkan"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3"/></svg></button><button id="sc" aria-pressed="false" aria-label="Besarkan"><svg viewBox="0 0 24 24"><path d="M4 14v6h6M4 20l8-8M14 4h6v6M20 4l-6 6"/></svg></button><button id="rst">Reset</button></div></div>
@@ -305,11 +305,11 @@ const flat={on:false,col:'#000000',op:100,x:3,y:3,bl:4};
 const P=(label,v,x,y,sz,co,fn,o={})=>I(label,v,x,y,sz,co,fn,{al:'left',sh:{...flat},...o});
 let bg,items=[],make,sel=0,md=0,blob,sizing=false,last;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),cur=()=>items[sel];
-function draw(){if(!bg)return;const vw=bg.videoWidth,sw=vw||bg.naturalWidth,sh=bg.videoHeight||bg.naturalHeight,r=vw?Math.min(1,1920/Math.max(sw,sh)):1,W=Math.round(sw*r/2)*2,H=Math.round(sh*r/2)*2;
-if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}cx.clearRect(0,0,W,H);cx.drawImage(bg,0,0,W,H);const u=cv.width/1000;
-for(const t of items){if(!t.v)continue;cx.save();cx.textAlign=t.al;cx.textBaseline='middle';cx.font=`${t.sz*u}px ${t.fn},sans-serif`;cx.fillStyle=t.co;const h=t.sh;
-if(h.on){const n=parseInt(h.col.slice(1),16);cx.shadowColor=`rgba(${n>>16},${n>>8&255},${n&255},${h.op/100})`;const k=cv.width/1080;cx.shadowBlur=h.bl*k;cx.shadowOffsetX=h.x*k;cx.shadowOffsetY=h.y*k}
-cx.fillText(t.pre+t.v,t.x*cv.width,t.y*cv.height);cx.restore()}}
+function draw(layer){if(!bg)return;const vw=bg.videoWidth,sw=vw||bg.naturalWidth,sh=bg.videoHeight||bg.naturalHeight,r=vw?Math.min(1,1280/Math.max(sw,sh)):1,W=Math.round(sw*r/2)*2,H=Math.round(sh*r/2)*2;
+if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}const g=layer||cx;if(!layer){g.clearRect(0,0,W,H);g.drawImage(bg,0,0,W,H)}const u=cv.width/1000;
+for(const t of items){if(!t.v)continue;g.save();g.textAlign=t.al;g.textBaseline='middle';g.font=`${t.sz*u}px ${t.fn},sans-serif`;g.fillStyle=t.co;const h=t.sh;
+if(h.on){const n=parseInt(h.col.slice(1),16);g.shadowColor=`rgba(${n>>16},${n>>8&255},${n&255},${h.op/100})`;const k=cv.width/1080;g.shadowBlur=h.bl*k;g.shadowOffsetX=h.x*k;g.shadowOffsetY=h.y*k}
+g.fillText(t.pre+t.v,t.x*cv.width,t.y*cv.height);g.restore()}}
 const info=()=>{const t=cur();if(bg&&t)$('val').textContent=sizing?'Ukuran '+Math.round(t.sz):'X '+Math.round(t.x*cv.width)+'   Y '+Math.round(t.y*cv.height)};
 function sync(){const t=cur();$('tx').value=t.v;$('tx').placeholder=t.label;$('co').value=t.co;$('fn').value=t.fn;const h=t.sh;shadow();
 [...$('items').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===sel));info()}
@@ -318,17 +318,35 @@ function fill(){$('items').hidden=items.length<2;$('items').replaceChildren(...i
 let vsrc='',recording=null;
 function ready(el_,f){bg=el_;make=f;items=f();cv.hidden=false;$('nk').hidden=false;$('fm').textContent='';fill();draw();info()}
 (function live(){if(bg&&bg.videoWidth)draw();requestAnimationFrame(live)})();
-function drop(){if(bg&&bg.pause)bg.pause();bg=null;vsrc='';cv.hidden=true;$('nk').hidden=true}
+let vfile;const toggle=()=>{if(!vsrc||recording)return;bg.paused?bg.play().catch(()=>$('fm').textContent='Video tidak bisa diputar.'):bg.pause()};
+$('vp').onclick=cv.onclick=toggle;const vpText=()=>$('vp').textContent=bg&&bg.paused===false?'\u23F8 Stop video':'\u25B6 Putar video';
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>bg?.pause?.()));
+function drop(){if(bg&&bg.pause)bg.pause();bg=null;vsrc='';$('vp').hidden=true;cv.hidden=true;$('nk').hidden=true}
 $('own').onclick=()=>{$('ownf').value='';$('ownf').click()};
 $('ownf').onchange=()=>{const file=$('ownf').files[0];if(!file)return;if(file.size>200*1048576)return $('fm').textContent='Ukuran melebihi 200 MB.';drop();
 const f=md?()=>[I('Nick','',.5,.4,45,'#e6e6e6','ffgff')]:()=>[I('Nick 1','',.5,.8,45,'#e6e6e6','ffgff'),I('Nick 2','',.5,.9,45,'#e6e6e6','ffgff')],src=URL.createObjectURL(file),bad=()=>$('fm').textContent='File tidak bisa dibuka di HP ini.';
 $('fm').textContent='Membuka file...';
-if(file.type.startsWith('video/')){const v=el('video');v.muted=v.loop=v.playsInline=true;v.preload='auto';v.onloadeddata=()=>{v.onloadeddata=null;vsrc=src;ready(v,f);v.play().catch(()=>{})};v.onerror=bad;v.src=src;v.load()}
+if(file.type.startsWith('video/')){const v=el('video');v.loop=v.playsInline=true;v.onplay=v.onpause=vpText;v.preload='auto';v.onloadeddata=()=>{v.onloadeddata=null;vsrc=src;vfile=file;ready(v,f);v.currentTime=.01;$('vp').hidden=false;vpText()};v.onerror=bad;v.src=src;v.load()}
 else{const i=new Image();i.onload=()=>ready(i,f);i.onerror=bad;i.src=src}};
 function result(b,name){blob=b;blob.fname=name;const isV=b.type.startsWith('video'),link=URL.createObjectURL(b);$('res').hidden=isV;$('resv').hidden=!isV;$(isV?'resv':'res').src=link;$('dl4').dataset.href=link;$('rv').hidden=false;history.pushState({r:2},'');document.body.classList.add('res2');scrollTo(0,0)}
-async function makeVideo(){const type=REC_MIMES.find(t=>window.MediaRecorder?.isTypeSupported(t));if(!type||!cv.captureStream)return $('fm').textContent='HP atau browser ini tidak bisa merekam video. Coba pakai Chrome.';
-const prev=bg,v=el('video');let ac,stream,r;const lock=on=>{$('mk').disabled=on;$('nkbody').style.pointerEvents=on?'none':'';document.querySelectorAll('[data-md]').forEach(x=>x.disabled=on)};
-const hide=()=>{if(document.hidden)recording?.('Proses berhenti karena pindah aplikasi. Ulangi.')};lock(true);recording=()=>{};
+const lock=on=>{$('mk').disabled=$('vp').disabled=on;$('nkbody').style.pointerEvents=on?'none':'';document.querySelectorAll('[data-md]').forEach(x=>x.disabled=on)};
+async function makeVideo(){bg.pause();lock(true);recording=()=>{};$('fm').textContent='Menyiapkan...';
+try{result(await quickVideo(),'nick-ff.mp4');$('fm').textContent=''}
+catch(e){console.warn(e);$('fm').textContent='Mesin cepat tidak bisa dipakai, pindah ke mode rekam (selama durasi video).';await recVideo()}
+finally{recording=null;lock(false)}}
+async function quickVideo(){if(!('VideoEncoder' in window))throw Error('tanpa WebCodecs');
+const M=await import('https://cdn.jsdelivr.net/npm/mediabunny@1.46.0/+esm'),input=new M.Input({source:new M.BlobSource(vfile),formats:M.ALL_FORMATS}),vt=await input.getPrimaryVideoTrack(),at=await input.getPrimaryAudioTrack();
+draw();const W=cv.width,H=cv.height,fps=Math.min(30,Math.round((await vt.computePacketStats(60)).averagePacketRate)||30),br=Math.round(Math.max(2e6,6e6*W*H/921600));
+const{pick}=await probeEnc(W,H,br,fps);if(!pick)throw Error('encoder');chosenEnc={...pick,W,H};regEnc(M);
+// teks digambar sekali, lalu ditempel ke setiap frame
+const ov=new OffscreenCanvas(W,H),frame=new OffscreenCanvas(W,H),fx=frame.getContext('2d');draw(ov.getContext('2d'));draw();
+const ac=at?await at.getCodec():null,output=new M.Output({format:new M.Mp4OutputFormat({fastStart:false}),target:new M.BufferTarget()});
+const c=await M.Conversion.init({input,output,showWarnings:false,video:{codec:'avc',forceTranscode:true,frameRate:fps,bitrate:br,processedWidth:W,processedHeight:H,process:f=>{f.draw(fx,0,0,W,H);fx.drawImage(ov,0,0);return frame}},audio:!at?{discard:true}:ac==='aac'?{codec:'aac'}:{codec:'aac',bitrate:192e3,forceTranscode:true}});
+if(!c.isValid||c.discardedTracks.some(d=>d.track.id===vt.id||(at&&d.track.id===at.id)))throw Error('format');
+c.onProgress=p=>$('fm').textContent='Memproses '+Math.round(p*100)+'%, jangan pindah aplikasi.';await c.execute();return new Blob([output.target.buffer],{type:'video/mp4'})}
+async function recVideo(){const type=REC_MIMES.find(t=>window.MediaRecorder?.isTypeSupported(t));if(!type||!cv.captureStream)return $('fm').textContent='HP atau browser ini tidak bisa merekam video. Coba pakai Chrome.';
+const prev=bg,v=el('video');let ac,stream,r;
+const hide=()=>{if(document.hidden)recording?.('Proses berhenti karena pindah aplikasi. Ulangi.')};
 try{prev.pause();ac=new AudioContext();v.playsInline=true;v.preload='auto';v.src=vsrc;await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(Error('Video tidak terbaca.'));v.load()});
 const dest=ac.createMediaStreamDestination();ac.createMediaElementSource(v).connect(dest);await ac.resume();bg=v;draw();
 stream=new MediaStream([...cv.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);const parts=[];
@@ -337,7 +355,7 @@ await new Promise((ok,no)=>{recording=m=>no(Error(m));document.addEventListener(
 await new Promise(ok=>{r.onstop=ok;r.stop()});const t=type.split(';')[0],b=new Blob(parts,{type:t});if(!b.size)throw Error('Hasil video kosong. Coba video lain.');
 $('fm').textContent='';result(b,'nick-ff.'+(t==='video/webm'?'webm':'mp4'))}
 catch(e){$('fm').textContent=e.message||'Video gagal diproses.'}
-finally{recording=null;document.removeEventListener('visibilitychange',hide);v.pause();if(r&&r.state!=='inactive')r.stop();stream?.getTracks().forEach(x=>x.stop());ac?.close();bg=prev;prev.play().catch(()=>{});lock(false)}}
+finally{document.removeEventListener('visibilitychange',hide);v.pause();if(r&&r.state!=='inactive')r.stop();stream?.getTracks().forEach(x=>x.stop());ac?.close();bg=prev}}
 document.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{const n=+b.dataset.md;if(n===md)return;md=n;document.querySelectorAll('[data-md]').forEach(x=>x.setAttribute('aria-pressed',x===b));
 drop();$('ownf').value='';$('fm').textContent='';
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches)$('nkbody').animate([{transform:`translateX(${n?100:-100}%)`,opacity:0},{transform:'none',opacity:1}],{duration:380,easing:'cubic-bezier(.2,.8,.2,1)'})});
@@ -435,7 +453,7 @@ if(l.type==='xml')d.append(el('small','Setelah diunduh, tap file .xml lalu buka 
 if(desc)box('Deskripsi video',desc)}catch{$('pm').textContent='Preset tidak ditemukan.'}bar.hidden=true;b.disabled=false};
 const H={t1:['Simpan video, foto slideshow, dan MP3 dari TikTok.',['<b>Salin link</b> video di TikTok','Tap <b>Tempel</b>, lalu <b>Cek link</b>','Pilih format yang mau diunduh']],
 t3:['Lihat <b>tujuan asli</b> shortlink sebelum dibuka.',['Tempel shortlink','Tap <b>Buka tujuan asli</b>','Periksa alamatnya, baru <b>Salin</b> atau <b>Buka</b>']],
-t4:['Tulis nick FF di <b>foto</b> atau <b>video</b> kamu sendiri.',['Pilih jenis, lalu <b>Upload foto / video</b>','Ketik nick, lalu geser atau besarkan','Tap <b>Bikin</b>. Video diproses selama durasinya, <b>jangan pindah aplikasi</b>','Tap <b>Download</b>']],
+t4:['Tulis nick FF di <b>foto</b> atau <b>video</b> kamu sendiri.',['Pilih jenis, lalu <b>Upload foto / video</b>','Ketik nick, lalu geser atau besarkan','Tap <b>Bikin</b>. Tunggu sampai selesai, <b>jangan pindah aplikasi</b>','Tap <b>Download</b>']],
 t2:['Siapkan video sebelum upload. Butuh <b>key</b>, jatah <b>3x sehari</b>.',['Ambil key sekali, lalu <b>tersimpan di HP ini</b> selama data browser tidak dihapus','Pilih mode dan video (maksimal <b>200 MB</b>)','Tunggu sampai selesai, lalu <b>Download</b>','TikTok <b>tetap bisa mengompres</b> video']],
 t7:['Cari link preset dari deskripsi, komentar, balasan, dan bio pembuat.',['Tempel link TikTok','Tap <b>Cari preset</b> dan <b>jangan tutup halaman</b>','Video dengan banyak komentar butuh beberapa menit']]};
 for(const k in H){const d=el('div');d.className='box';d.innerHTML='<p>'+H[k][0]+'</p><h3>Cara pakai</h3><ul>'+H[k][1].map(x=>'<li>'+x+'</li>').join('')+'</ul>';$(k).append(d)}
@@ -501,6 +519,18 @@ for(const t of REC_MIMES)L.push((window.MediaRecorder?.isTypeSupported(t)?'YA  '
 d.textContent=L.join('\n')})();return diagDone}
 document.querySelector('nav button[data-t="t2"]')?.addEventListener('click',()=>diagRun());
 if(!$('t2').hidden)diagRun();
+function regEnc(M){if(!encRegistered){class Enc extends M.CustomVideoEncoder{
+static supports(c,cfg){return c==='avc'&&!!chosenEnc&&cfg.width===chosenEnc.W&&cfg.height===chosenEnc.H}
+init(){this.enc=new VideoEncoder({output:(ch,meta)=>{const d=new Uint8Array(ch.byteLength);ch.copyTo(d);
+this.onPacket(new M.EncodedPacket(d,ch.type,ch.timestamp/1e6,(ch.duration||33333)/1e6),meta)},error:e=>{this.err=e}});
+this.enc.configure({...this.config,codec:chosenEnc.codec,hardwareAcceleration:chosenEnc.hw,
+bitrateMode:'variable',latencyMode:'quality',alpha:'discard',avc:{format:'avc'}})}
+async encode(s,o){if(this.err)throw this.err;const f=s.toVideoFrame();
+this.enc.encode(f,{keyFrame:!!o?.keyFrame});f.close();
+if(this.enc.encodeQueueSize>4)await new Promise(r=>this.enc.addEventListener('dequeue',r,{once:true}))}
+async flush(){await this.enc.flush();if(this.err)throw this.err}
+close(){try{this.enc.close()}catch{}}}
+M.registerEncoder(Enc);encRegistered=true}}
 async function fast(smooth){const M=await import('https://cdn.jsdelivr.net/npm/mediabunny@1.46.0/+esm');
 const input=new M.Input({source:new M.BlobSource(src),formats:M.ALL_FORMATS}),v=await input.getPrimaryVideoTrack(),w=await(v.getDisplayWidth?.()??v.displayWidth),h=await(v.getDisplayHeight?.()??v.displayHeight);
 const k=smooth?720/Math.min(w,h):Math.max(1,1080/Math.min(w,h)),W=Math.round(w*k/2)*2,H=Math.round(h*k/2)*2,flat=new OffscreenCanvas(W,H),x=flat.getContext('2d'),sharp=sharpener(W,H);x.imageSmoothingQuality='high';
@@ -513,18 +543,7 @@ const{pick}=await probeEnc(W,H,br,fps);
 if(!pick){await diagRun();diagNote('fast gagal: tidak ada config avc '+W+'x'+H+' yang didukung, lanjut mode rekam.');
 throw Error('no_encodable_target_codec: tidak ada config H.264 '+W+'x'+H+' yang didukung HP ini')}
 chosenEnc={...pick,W,H};
-if(!encRegistered){class Enc extends M.CustomVideoEncoder{
-static supports(c,cfg){return c==='avc'&&!!chosenEnc&&cfg.width===chosenEnc.W&&cfg.height===chosenEnc.H}
-init(){this.enc=new VideoEncoder({output:(ch,meta)=>{const d=new Uint8Array(ch.byteLength);ch.copyTo(d);
-this.onPacket(new M.EncodedPacket(d,ch.type,ch.timestamp/1e6,(ch.duration||33333)/1e6),meta)},error:e=>{this.err=e}});
-this.enc.configure({...this.config,codec:chosenEnc.codec,hardwareAcceleration:chosenEnc.hw,
-bitrateMode:'variable',latencyMode:'quality',alpha:'discard',avc:{format:'avc'}})}
-async encode(s,o){if(this.err)throw this.err;const f=s.toVideoFrame();
-this.enc.encode(f,{keyFrame:!!o?.keyFrame});f.close();
-if(this.enc.encodeQueueSize>4)await new Promise(r=>this.enc.addEventListener('dequeue',r,{once:true}))}
-async flush(){await this.enc.flush();if(this.err)throw this.err}
-close(){try{this.enc.close()}catch{}}}
-M.registerEncoder(Enc);encRegistered=true}
+regEnc(M);
 const at=await input.getPrimaryAudioTrack(),ac=at?await at.getCodec():null;
 const audio=!at?{discard:true}:ac==='aac'?{codec:'aac'}:{codec:'aac',bitrate:192e3,sampleRate:48000,numberOfChannels:2,forceTranscode:true};
 let frames=0;const output=new M.Output({format:new M.Mp4OutputFormat({fastStart:false}),target:new M.BufferTarget()});
