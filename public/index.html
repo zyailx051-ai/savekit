@@ -178,10 +178,27 @@ body #set.box :is(#home,#lg,#adm)::after{content:'>';margin-left:auto;font-weigh
 #panel .inrow{margin-top:10px}#panel .inrow input{margin:0}#panel .inrow .eye{width:52px;min-height:50px;margin:0}
 #own{width:100%;margin-top:12px}#vp{width:100%;margin-top:10px}#vp[hidden]{display:none}#resv{width:100%;max-height:70vh;border-radius:14px}
 </style>
+<style>
+.mx{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;gap:8px;padding:8px;background:#0b0e18;color:#fff;overscroll-behavior:none}
+.mx button,.bar2 button,.chips button{width:auto!important;min-height:36px!important;margin:0!important;padding:6px 12px!important;font-size:13px!important;border-radius:10px!important}
+.mh,.bar2{display:flex;align-items:center;justify-content:space-between;gap:8px}.mx .pri{background:var(--a)!important;color:#10131a!important}
+.stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}.stage video{max-width:100%;max-height:100%}
+.tl{position:relative}.tl>i{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#fff;pointer-events:none}.scr{overflow-x:auto;padding:4px 0}.trk{display:flex;width:max-content;padding:0 calc(50vw - 8px)}
+.sg{position:relative;height:56px;overflow:hidden;background:#234;box-shadow:inset 0 0 0 1px #fff8;flex:none}.sg img{position:absolute;top:0;width:48px;height:56px;object-fit:cover}.sg.on::after{content:'';position:absolute;inset:0;border:3px solid var(--a)}
+.ed{touch-action:none}.ed canvas{max-width:100%;max-height:100%}.ed,.chk{background:repeating-conic-gradient(#888 0 25%,#bbb 0 50%) 0/20px 20px}
+.ring{position:absolute;transform:translate(-50%,-50%);border:2px solid #ff2d75;border-radius:50%;pointer-events:none}.info{text-align:center}
+.ctl label{display:flex;align-items:center;gap:8px;font-size:12px}.ctl label[hidden]{display:none}.ctl input{flex:1}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tools .on{outline:2px solid var(--a)}
+.rbv{overflow:auto;max-height:65vh;border-radius:12px}#rbw{position:relative;width:100%}#rbw:not(.chk){background:var(--fill)}#rbw img{display:block;width:100%}#rbw>div{position:absolute;inset:0;background:inherit}
+#rbout input[type=range]{width:100%}.chips{display:flex;flex-wrap:wrap;gap:6px}.opt{display:flex;gap:10px;margin:10px 0;text-align:left}.opt small,.sub small{display:block;color:var(--mute);font-size:12px}
+#rbd,#rbu,#cutb{width:100%;margin-top:10px}
+#t2#t2#t2 p.sub,#t2#t2#t2 p.sub small{display:block!important}
+.opt input{width:auto!important;min-height:0!important;margin:3px 0 0!important;flex:none}.opt span{flex:1}#rbw img{margin:0!important;border:0!important;border-radius:0!important;max-height:none!important;padding:0!important}.mx .bar2>button#mxp{flex:none!important;min-width:56px}.chips input{width:48px!important;min-height:36px!important;height:36px;margin:0!important;padding:2px!important}#rbgo{margin-top:10px}#rbgo button{flex:1}#rbgo[hidden],#cutb[hidden]{display:none}
+</style>
 <main><header><img class="brand" src="/logo.png" alt=""><span class="wm">Save<i>Kit</i></span><button type="button" id="setbtn" aria-label="Pengaturan tampilan" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M14 4v6M6 14v6"/></svg></button></header>
 <div id="set" class="box" hidden><h3>Warna tombol</h3><div class="sw" id="cols"></div><h3>Latar belakang</h3><div class="sw" id="bgs"></div></div>
 <h2 class="hero">Simpan, cek, dan siapkan kontenmu</h2><p>Download TikTok, bikin nick FF, cari preset, dan siapkan video. Tanpa daftar akun.</p>
-<nav><button data-t="t1" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg>Downloader<small>Video, foto, MP3</small></button><button data-t="t3" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1m2 4a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>Bypass Link<small>Cek tujuan asli</small></button><button data-t="t4" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16m-4 0h8"/></svg>Nick FF<small>Foto atau video</small></button><button data-t="t2" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM10 9l5 3-5 3z"/></svg>Bypass HD<small>Siapkan untuk TikTok</small></button><button data-t="t5" id="n5" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/></svg>Beli AM<small>Rp159.000 / tahun</small></button><button data-t="t6" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01"/></svg>Foto HD<small>Perjelas foto</small></button><button data-t="t7" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg>Cari Preset<small>Dari link TikTok</small></button></nav><section id="t1"><h2>Downloader</h2><div class="chips"><span>Tanpa watermark</span><span>Foto slideshow</span><span>MP3</span></div><p>Tempel link video atau foto, lalu pilih format.</p>
+<nav><button data-t="t1" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg>Downloader<small>Video, foto, MP3</small></button><button data-t="t3" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1m2 4a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>Bypass Link<small>Cek tujuan asli</small></button><button data-t="t4" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16m-4 0h8"/></svg>Nick FF<small>Foto atau video</small></button><button data-t="t2" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM10 9l5 3-5 3z"/></svg>Bypass HD<small>Siapkan untuk TikTok</small></button><button data-t="t5" id="n5" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/></svg>Beli AM<small>Rp159.000 / tahun</small></button><button data-t="t6" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01"/></svg>Foto HD<small>Perjelas foto</small></button><button data-t="t7" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg>Cari Preset<small>Dari link TikTok</small></button><button data-t="t8" aria-selected="false"><svg viewBox="0 0 24 24"><path d="m4 15 9-10 7 7-8 8H9zM9 10l7 7M4 21h16"/></svg>Hapus BG<small>Latar foto</small></button></nav><section id="t1"><h2>Downloader</h2><div class="chips"><span>Tanpa watermark</span><span>Foto slideshow</span><span>MP3</span></div><p>Tempel link video atau foto, lalu pilih format.</p>
 <form id="f"><input id="url" type="url" required placeholder="https://" aria-label="Link"><p id="plat" hidden></p>
 <div class="row"><button type="button" id="paste"><svg viewBox="0 0 24 24"><path d="M9 4h6v3H9zM9 5H5v16h14V5h-4"/></svg>Tempel</button>
 <button id="go"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Cek link</button></div></form>
@@ -212,6 +229,7 @@ body #set.box :is(#home,#lg,#adm)::after{content:'>';margin-left:auto;font-weigh
 <div id="fopen" hidden><input type="file" id="ff_in" accept="image/*" hidden><p id="fleft" role="status"></p><button class="m bub" id="fbtn" type="button">Upload foto</button><img id="fpv" alt="Foto asli" hidden><button class="m go" id="fgo" type="button" hidden>Bikin</button><progress id="fbar" max="1" hidden></progress><p id="fpct"></p><p id="fmsg" role="status"></p><div id="cmp" hidden><div class="row3 cbar"><button type="button" id="cbtn">Lihat perbedaan</button><button type="button" id="czm">Zoom 3x</button></div><div id="cbox"><img id="fimg" alt="Sesudah"><div id="cw" hidden><img id="cb" alt="Sebelum"></div><i id="cl" hidden></i><input type="range" id="cr" min="0" max="100" value="50" aria-label="Geser untuk membandingkan" hidden></div><p id="clab" hidden>Kiri: sebelum. Kanan: sesudah.</p></div><a class="dl" id="fdl" download="savekit-hd.jpg" hidden>Download</a></div>
 <div class="box"><h3>Apa yang dibuat HD</h3><ul><li>Ukuran foto diperbesar sampai 2x, sisi terpanjang maksimal 3072 piksel.</li><li>Tepi, garis, dan tulisan dipertajam.</li><li>Kontras dinaikkan sedikit.</li><li>Bukan AI: detail yang sudah hilang tidak kembali.</li></ul></div>
 <div class="box"><h3>Cara pakai</h3><ul><li>Masukkan key.</li><li>Tap Upload foto.</li><li>Tap Bikin dan tunggu sampai selesai.</li><li>Tap Download. Jatah 3x berhasil per hari.</li></ul></div></section>
+<section id="t8" hidden><h2>Hapus BG</h2><div id="rbout" hidden><div class="rbv"><div id="rbw" class="chk"><img id="rb0" alt="Sebelum"><div><img id="rb1" alt="Sesudah"></div></div></div><label>Sebelum ↔ Sesudah<input id="rbx" type="range" min="0" max="100" value="50"></label><label>Zoom<input id="rbz" type="range" min="1" max="5" step=".1" value="1"></label><div id="rbc" class="chips"></div><button type="button" class="m go" id="rbd">Download PNG</button></div><label class="opt"><input type="radio" name="rbs" value="1600" checked><span><b>1600 px (disarankan)</b><small>Tetap tajam, file ringan dan cepat disimpan.</small></span></label><label class="opt"><input type="radio" name="rbs" value="full"><span><b>Ukuran asli</b><small>Resolusi sama dengan foto kamu, file lebih besar.</small></span></label><button type="button" class="m go" id="rbu">Upload foto</button><input type="file" id="rbf" accept="image/*" hidden><div id="rbgo" class="bar2" hidden><button type="button" id="rba">✨ Hapus otomatis</button><button type="button" id="rbe">⌫ Editor manual</button></div><p id="rbm" role="status"></p></section>
 <section id="t7" hidden><h2>Cari Preset</h2><p>Cari link preset 5 MB atau XML yang tertulis di deskripsi atau komentar video TikTok.</p>
 <div class="inrow"><input id="pu" type="url" placeholder="Link TikTok" aria-label="Link TikTok"><button type="button" class="tp" id="pp">Tempel</button></div><button class="m go" id="pgo" type="button">Cari preset</button><progress id="pbar" max="1" hidden></progress><p id="pm" role="status"></p><div id="pr"></div></section>
 <section id="t2" class="locked" hidden><h2>Bypass HD</h2><div id="gate" class="box"><h3>Fitur terkunci</h3><p>1. Pilih cara ambil key.<br>2. Tempel di bawah, lalu buka fitur.</p><div id="opts"><a class="dl" id="tg" target="_blank" rel="noopener" hidden>Lewat Telegram</a><button type="button" id="sl" hidden>Lewat link</button></div><div class="row"><input id="key" placeholder="Masukkan key" autocomplete="off"></div><button id="unlock" class="m go">Buka fitur</button><p id="km" role="alert"></p></div><div class="chips"><span>Di HP kamu</span><span>Tanpa upload</span><span>Mesin v3</span></div><p>Video diproses di HP kamu dan tidak diunggah.</p>
@@ -316,13 +334,13 @@ function sync(){const t=cur();$('tx').value=t.v;$('tx').placeholder=t.label;$('c
 [...$('items').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===sel));info()}
 function choose(i){sel=i;sync()}
 function fill(){$('items').hidden=items.length<2;$('items').replaceChildren(...items.map((t,i)=>{const b=el('button',t.label);b.type='button';b.onclick=()=>choose(i);return b}));choose(0)}
-let vsrc='',recording=null;
+let vsrc='',recording=null,cuts=null;
 function ready(el_,f){bg=el_;make=f;items=f();cv.hidden=false;$('nk').hidden=false;$('fm').textContent='';fill();draw();info()}
 (function live(){if(bg&&bg.videoWidth&&!recording)draw();requestAnimationFrame(live)})();
 let vfile;const toggle=()=>{if(!vsrc||recording)return;bg.paused?bg.play().catch(()=>$('fm').textContent='Video tidak bisa diputar.'):bg.pause()};
 $('vp').onclick=cv.onclick=toggle;const vpText=()=>$('vp').textContent=bg&&bg.paused===false?'\u23F8 Stop video':'\u25B6 Putar video';
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>bg?.pause?.()));
-function drop(){if(bg&&bg.pause)bg.pause();bg=null;vsrc='';$('vp').hidden=true;cv.hidden=true;$('nk').hidden=true}
+function drop(){if(bg&&bg.pause)bg.pause();bg=null;vsrc='';cuts=null;$('vp').hidden=true;cv.hidden=true;$('nk').hidden=true}
 $('own').onclick=()=>{$('ownf').value='';$('ownf').click()};
 $('ownf').onchange=()=>{const file=$('ownf').files[0];if(!file)return;if(file.size>200*1048576)return $('fm').textContent='Ukuran melebihi 200 MB.';drop();
 const f=md?()=>[I('Nick','',.5,.4,45,'#e6e6e6','ffgff')]:()=>[I('Nick 1','',.5,.8,45,'#e6e6e6','ffgff'),I('Nick 2','',.5,.9,45,'#e6e6e6','ffgff')],src=URL.createObjectURL(file),bad=()=>$('fm').textContent='File tidak bisa dibuka di HP ini.';
@@ -344,19 +362,24 @@ const r=await fetch('/api/ticket?k='+encodeURIComponent(hdKey)+'&d='+dev),t=awai
 draw();const W=cv.width,H=cv.height,ov=el('canvas');ov.width=W;ov.height=H;draw(ov.getContext('2d'));
 const png=await new Promise(ok=>ov.toBlob(ok,'image/png')),len=new DataView(new ArrayBuffer(4));len.setUint32(0,png.size);
 const body=new Blob([len.buffer,png,vfile]);if(body.size>200*1048576)throw Error('Video terlalu besar untuk server.');
-const id=await new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('POST',t.url+'/upload?mode=3&w='+W+'&h='+H+'&t='+t.ticket);
-x.upload.onprogress=e=>say_('Mengunggah video '+Math.round(e.loaded/e.total*100)+'%');x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch{}j.id?ok(j.id):no(Error('Server menolak: '+(j.error||'HTTP '+x.status)+'.'))};x.onerror=()=>no(Error('Server tidak bisa dihubungi.'));x.send(body)});
+const id=await new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('POST',t.url+'/upload?mode=3&w='+W+'&h='+H+(cuts?'&cut='+cuts.map(c=>c[0].toFixed(3)+'-'+c[1].toFixed(3)).join(','):'')+'&t='+t.ticket);
+x.upload.onprogress=e=>say_('Mengunggah video '+Math.round(e.loaded/e.total*100)+'%');x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch{}j.id&&(!cuts||j.cut)?ok(j.id):no(Error(j.id?'Server panel belum diperbarui.':'Server menolak: '+(j.error||'HTTP '+x.status)+'.'))};x.onerror=()=>no(Error('Server tidak bisa dihubungi.'));x.send(body)});
 for(let fail=0;;){await new Promise(z=>setTimeout(z,2000));let s;try{s=await(await fetch(t.url+'/status/'+id)).json();fail=0}catch{if(++fail>15)throw Error('Koneksi ke server putus.');continue}
 if(s.error||s.state==='gagal')throw Error('Server gagal memproses video.');if(s.state==='selesai')break;say_(s.state==='antre'?'Menunggu antrean...':'Diproses server '+Math.round(s.progress*100)+'%')}
 say_('Mengambil hasil...');const res=await fetch(t.url+'/file/'+id);if(!res.ok)throw Error('Hasil gagal diambil.');const blob=await res.blob();fetch(t.url+'/x/'+id,{method:'DELETE'}).catch(()=>{});return new Blob([blob],{type:'video/mp4'})}
+async function audioPick(M,ac){const bisa=async c=>{try{return await M.canEncodeAudio(c)}catch{return false}};
+if(['aac','opus','mp3'].includes(ac)&&await bisa(ac))return{codec:ac};
+if(await bisa('opus'))return{codec:'opus',bitrate:160e3,forceTranscode:true};
+return{codec:'aac',bitrate:192e3,forceTranscode:true}}
 async function quickVideo(hw){if(!('VideoEncoder' in window))throw Error('tanpa WebCodecs');
+if(cuts&&cuts.length>1)throw Error('potongan lebih dari satu');
 const M=await import('https://cdn.jsdelivr.net/npm/mediabunny@1.46.0/+esm'),input=new M.Input({source:new M.BlobSource(vfile),formats:M.ALL_FORMATS}),vt=await input.getPrimaryVideoTrack(),at=await input.getPrimaryAudioTrack();
 draw();const W=cv.width,H=cv.height,fps=Math.min(30,Math.round((await vt.computePacketStats(60)).averagePacketRate)||30),br=Math.round(Math.max(2e6,6e6*W*H/921600));
 let{pick,res}=await probeEnc(W,H,br,fps);if(hw){const codec=ENC_CODECS.find(x=>res[x]?.[hw]);pick=codec&&{codec,hw}}if(!pick)throw Error('encoder H.264 '+W+'x'+H+' tidak didukung');chosenEnc={...pick,W,H};regEnc(M);
 // teks digambar sekali, lalu ditempel ke setiap frame
 const ov=new OffscreenCanvas(W,H),frame=new OffscreenCanvas(W,H),fx=frame.getContext('2d');draw(ov.getContext('2d'));draw();
 const ac=at?await at.getCodec():null,output=new M.Output({format:new M.Mp4OutputFormat({fastStart:false}),target:new M.BufferTarget()});
-const c=await M.Conversion.init({input,output,showWarnings:false,video:{codec:'avc',forceTranscode:true,width:W,height:H,fit:'fill',frameRate:fps,bitrate:br,processedWidth:W,processedHeight:H,process:f=>{f.draw(fx,0,0,W,H);fx.drawImage(ov,0,0);return frame}},audio:!at?{discard:true}:['aac','opus','mp3'].includes(ac)?{codec:ac}:{codec:'aac',bitrate:192e3,forceTranscode:true}});
+const c=await M.Conversion.init({input,output,showWarnings:false,...(cuts&&{trim:{start:cuts[0][0],end:cuts[0][1]}}),video:{codec:'avc',forceTranscode:true,width:W,height:H,fit:'fill',frameRate:fps,bitrate:br,processedWidth:W,processedHeight:H,process:f=>{f.draw(fx,0,0,W,H);fx.drawImage(ov,0,0);return frame}},audio:!at?{discard:true}:await audioPick(M,ac)});
 if(!c.isValid||c.discardedTracks.some(d=>d.track.id===vt.id||(at&&d.track.id===at.id)))throw Error(c.discardedTracks.map(d=>d.track.type+': '+d.reason).join(', ')||'format tidak didukung');
 c.onProgress=p=>$('fm').textContent='Memproses '+Math.round(p*100)+'%, jangan pindah aplikasi.';await c.execute();return new Blob([output.target.buffer],{type:'video/mp4'})}
 async function recVideo(){const type=REC_MIMES.find(t=>window.MediaRecorder?.isTypeSupported(t));if(!type||!cv.captureStream)return $('fm').textContent='HP atau browser ini tidak bisa merekam video. Coba pakai Chrome.';
@@ -364,9 +387,10 @@ const v=el('video'),rc=el('canvas'),rx=rc.getContext('2d',{alpha:false,desynchro
 const hide=()=>{if(document.hidden)recording?.('Proses berhenti karena pindah aplikasi. Ulangi.')};
 try{draw();rc.width=cv.width;rc.height=cv.height;const ov=el('canvas');ov.width=cv.width;ov.height=cv.height;draw(ov.getContext('2d'));
 ac=new AudioContext();v.playsInline=true;v.preload='auto';v.src=vsrc;await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(Error('Video tidak terbaca.'));v.load()});
+const segs=cuts||[[0,v.duration]];let n=0;if(cuts){await new Promise(ok=>{v.onseeked=ok;v.currentTime=segs[0][0]});v.onseeked=null}
 const dest=ac.createMediaStreamDestination();ac.createMediaElementSource(v).connect(dest);await ac.resume();
 // teks sudah jadi gambar, jadi tiap frame cukup dua kali tempel
-const paint=()=>{rx.drawImage(v,0,0,rc.width,rc.height);rx.drawImage(ov,0,0)},loop=()=>{if(!live)return;paint();v.requestVideoFrameCallback?v.requestVideoFrameCallback(loop):requestAnimationFrame(loop)};paint();
+const paint=()=>{rx.drawImage(v,0,0,rc.width,rc.height);rx.drawImage(ov,0,0)},loop=()=>{if(!live)return;if(cuts&&!v.seeking&&v.currentTime>=segs[n][1]){if(++n>=segs.length){v.pause();return v.onended()}r.pause();v.onseeked=()=>{paint();r.resume()};v.currentTime=segs[n][0]}if(!v.seeking)paint();v.requestVideoFrameCallback?v.requestVideoFrameCallback(loop):requestAnimationFrame(loop)};paint();
 stream=new MediaStream([...rc.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);const parts=[];
 r=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:5e6,audioBitsPerSecond:128000});r.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
 await new Promise((ok,no)=>{recording=m=>no(Error(m));document.addEventListener('visibilitychange',hide);v.onended=ok;r.onerror=()=>no(Error('Rekaman gagal.'));let last=-1;v.ontimeupdate=()=>{const s=Math.floor(v.currentTime);if(s!==last&&isFinite(v.duration)){last=s;$('fm').textContent=why+' Memproses '+Math.round(s/v.duration*100)+'%, jangan pindah aplikasi.'}};r.start();v.play().then(loop,no)});
@@ -470,7 +494,7 @@ for(const l of links.values()){const d=el('div'),a=el('a',act[l.type]),c=el('but
 c.onclick=()=>navigator.clipboard.writeText(l.url).then(()=>c.textContent='Tersalin');d.append(el('h3',l.kind),el('small','Dari '+l.from),a,c);
 if(l.type==='xml')d.append(el('small','Setelah diunduh, tap file .xml lalu buka dengan Alight Motion.'));out.append(d)}
 
-if(desc)box('Deskripsi video',desc)}catch{$('pm').textContent='Preset tidak ditemukan.'}bar.hidden=true;b.disabled=false};
+if(desc)box('Deskripsi video',desc)}catch(e){$('pm').textContent=e.message||'Preset tidak ditemukan.'}bar.hidden=true;b.disabled=false};
 const H={t1:['Simpan video, foto slideshow, dan MP3 dari TikTok.',['<b>Salin link</b> video di TikTok','Tap <b>Tempel</b>, lalu <b>Cek link</b>','Pilih format yang mau diunduh']],
 t3:['Lihat <b>tujuan asli</b> shortlink sebelum dibuka.',['Tempel shortlink','Tap <b>Buka tujuan asli</b>','Periksa alamatnya, baru <b>Salin</b> atau <b>Buka</b>']],
 t4:['Tulis nick FF di <b>foto</b> atau <b>video</b> kamu sendiri.',['Pilih jenis, lalu <b>Upload foto / video</b>','Ketik nick, lalu geser atau besarkan','Tap <b>Bikin</b>. Tunggu sampai selesai, <b>jangan pindah aplikasi</b>','Tap <b>Download</b>']],
@@ -565,7 +589,7 @@ throw Error('no_encodable_target_codec: tidak ada config H.264 '+W+'x'+H+' yang 
 chosenEnc={...pick,W,H};
 regEnc(M);
 const at=await input.getPrimaryAudioTrack(),ac=at?await at.getCodec():null;
-const audio=!at?{discard:true}:ac==='aac'?{codec:'aac'}:{codec:'aac',bitrate:192e3,sampleRate:48000,numberOfChannels:2,forceTranscode:true};
+const audio=!at?{discard:true}:await audioPick(M,ac);
 let frames=0;const output=new M.Output({format:new M.Mp4OutputFormat({fastStart:false}),target:new M.BufferTarget()});
 try{conv=await M.Conversion.init({input,output,showWarnings:false,tags:()=>({}),
 video:{codec:'avc',forceTranscode:true,frameRate:fps,bitrate:br,keyFrameInterval:1.4,
@@ -595,7 +619,7 @@ finally{live=false;document.removeEventListener('visibilitychange',hide);v.pause
 const rid=()=>'savekit-eight-'+Math.random().toString(36).slice(2,8);
 addEventListener('click',e=>{if(!e.target.closest?.('#save'))return;if(out)out=new File([out],rid()+'.mp4',{type:'video/mp4'})},true);
 function serverText(){document.querySelectorAll('#t2 p,#t2 li,#t2 span,details p').forEach(e=>{if(e.children.length)return;e.textContent=e.textContent.replace(/Video diproses di (HP|browser)[^.]*\./g,'Video diunggah ke server SaveKit, lalu otomatis dihapus.').replace(/Untuk Bypass HD tidak\./,'Ya, untuk Bypass HD, lalu otomatis dihapus.').replace(/^Di HP kamu$|^Tanpa upload$/,'Diproses server')})}
-async function onServer(smooth){const r=await fetch('/api/ticket?k='+encodeURIComponent(hdKey)+'&d='+dev),t=await r.json();if(!r.ok)throw Error(t.error);if(!t.url)return false;
+async function onServer(smooth){const r=await fetch('/api/ticket?k='+encodeURIComponent(hdKey)+'&d='+dev),t=await r.json();if(r.status===429){say(t.error+' Diproses di HP, jangan tutup halaman...');return false}if(!r.ok)throw Error(t.error);if(!t.url)return false;
 const step=(p,m)=>{$('bar').value=p;$('pct').textContent=Math.round(p*100)+'%';if(m)say(m)};
 const id=await new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('POST',t.url+'/upload?mode='+(smooth?2:1)+'&t='+t.ticket);conv={cancel:()=>x.abort()};
 x.upload.onprogress=e=>step(e.loaded/e.total,'Mengunggah video...');x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch{}x.status===200&&j.id?ok(j.id):x.status>=500||!j.error?ok(null):no(Error(j.error))};x.onerror=()=>ok(null);x.onabort=()=>no(Error('Dibatalkan'));x.send(src)});
@@ -623,3 +647,78 @@ $('lg').onclick=()=>{open_(false);panel()};}
 $('lg').insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="M3 8l5 4 4-7 4 7 5-4-2 11H5z"/></svg>');
 new MutationObserver(()=>{if(!$('lg').querySelector('svg'))$('lg').insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="M3 8l5 4 4-7 4 7 5-4-2 11H5z"/></svg>')}).observe($('lg'),{childList:true});
 </script></html>
+
+<script>
+(()=>{const E=(t,a={},...k)=>{const e=Object.assign(document.createElement(t),a);e.append(...k);return e},B=(t,f,c='')=>E('button',{type:'button',textContent:t,className:c,onclick:f});
+const modal=(title,done,onDone,close)=>{const m=E('div',{className:'mx'});m.append(E('div',{className:'mh'},B('✕',close),E('b',{textContent:title}),B(done,onDone,'pri')));document.body.append(m);return m};
+// ---------- pangkas video ----------
+const cutBtn=B('✂ Pangkas video',openCut,'m');cutBtn.id='cutb';$('vp').after(cutBtn);
+(function watch(){cutBtn.hidden=$('vp').hidden;if(cuts&&bg&&bg.paused===false&&!recording){const t=bg.currentTime;if(!cuts.some(([a,b])=>t>=a-.05&&t<b)){const n=cuts.find(c=>c[0]>t)||cuts[0];if(!bg.seeking)bg.currentTime=n[0]}}requestAnimationFrame(watch)})();
+function openCut(){bg.pause();const d=bg.duration;if(!isFinite(d))return $('fm').textContent='Durasi video tidak terbaca, tidak bisa dipangkas.';
+let segs=(cuts||[[0,d]]).map(x=>[...x]),sel=-1,pos=0,hist=[],open=true,auto=false;const pps=Math.max(8,Math.min(60,6000/d));
+const v=E('video',{src:vsrc,playsInline:true,preload:'auto'}),track=E('div',{className:'trk'}),sc=E('div',{className:'scr'},track),time=E('span'),shots=[];
+const total=()=>segs.reduce((s,[a,b])=>s+b-a,0),toSrc=t=>{for(const[a,b]of segs){if(t<=b-a)return a+t;t-=b-a}return segs.at(-1)[1]};
+const fmt=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0'),label=()=>time.textContent=fmt(pos)+' / '+fmt(total());
+const scrollTo_=()=>{auto=true;sc.scrollLeft=pos*pps};
+const draw_=()=>{track.textContent='';segs.forEach(([a,b],i)=>{const s=E('div',{className:'sg'+(i===sel?' on':''),onclick:()=>{sel=sel===i?-1:i;draw_()}});s.style.width=(b-a)*pps+'px';for(let x=a;x<b;x+=48/pps){const im=shots[Math.min(shots.length-1,Math.floor(x/d*shots.length))];if(im){const g=E('img',{src:im,alt:''});g.style.left=(x-a)*pps+'px';s.append(g)}}track.append(s)});del.disabled=sel<0||segs.length<2;undo.disabled=!hist.length;label()};
+const seek=()=>{v.currentTime=toSrc(pos);label()};
+sc.onscroll=()=>{if(auto){auto=false;return}if(!v.paused)return;pos=Math.min(total(),sc.scrollLeft/pps);seek()};
+sc.onpointerdown=()=>v.pause();
+const play=B('▶',()=>{if(!v.paused)return v.pause();if(pos>=total()-.1)pos=0;v.currentTime=toSrc(pos);v.play().catch(()=>{})});play.id='mxp';v.onplay=()=>{play.textContent='⏸';tick()};v.onpause=()=>play.textContent='▶';v.onclick=()=>play.onclick();
+let idx=0;function tick(){if(!open||v.paused)return;let t=v.currentTime,acc=0;idx=segs.findIndex(([a,b])=>t>=a-.1&&t<b);if(idx<0){const n=segs.find(c=>c[0]>=t-.1);if(!n){v.pause();pos=total()}else if(!v.seeking)v.currentTime=n[0]}else{for(let i=0;i<idx;i++)acc+=segs[i][1]-segs[i][0];pos=acc+Math.max(0,t-segs[idx][0])}scrollTo_();label();requestAnimationFrame(tick)}
+const save_=()=>hist.push(JSON.stringify(segs));
+const cut=B('✂ Potong',()=>{v.pause();let t=pos;for(let i=0;i<segs.length;i++){const[a,b]=segs[i],n=b-a;if(t<n){if(t<.2||n-t<.2)return;save_();segs.splice(i,1,[a,a+t],[a+t,b]);sel=-1;return draw_()}t-=n}});
+const del=B('🗑 Hapus',()=>{save_();segs.splice(sel,1);sel=-1;pos=Math.min(pos,total());draw_();scrollTo_();seek()});
+const undo=B('↶ Urungkan',()=>{segs=JSON.parse(hist.pop());sel=-1;draw_();seek()});
+const close=()=>{open=false;v.pause();m.remove()};
+const m=modal('Pangkas','Simpan',()=>{const full=segs.length===1&&segs[0][0]<.05&&segs[0][1]>d-.05;cuts=full?null:segs;close();if(cuts)bg.currentTime=cuts[0][0];$('fm').textContent=cuts?'Video dipangkas jadi '+fmt(total())+'. Atur nick, lalu tap Bikin.':'';$('nk').scrollIntoView({behavior:'smooth'})},close);
+m.append(E('div',{className:'stage'},v),E('div',{className:'bar2'},play,time),E('div',{className:'tl'},sc,E('i')),E('div',{className:'bar2'},cut,del,undo));draw_();
+// gambar kecil untuk garis waktu
+const s=E('video',{src:vsrc,muted:true,preload:'auto'}),c=E('canvas',{width:48,height:64});s.onloadeddata=async()=>{const n=Math.min(40,Math.ceil(d*pps/48));for(let i=0;i<n&&open;i++){await new Promise(ok=>{s.onseeked=ok;s.currentTime=(i+.5)*d/n});c.getContext('2d').drawImage(s,0,0,48,64);shots.push(c.toDataURL('image/jpeg',.5))}if(open)draw_()};}
+// ---------- hapus latar belakang ----------
+let file,orig,cur,aiLib;const msg=t=>$('rbm').textContent=t,canvas=(w,h)=>E('canvas',{width:w,height:h}),toBlob=c=>new Promise(ok=>c.toBlob(ok,'image/png'));
+$('rbu').onclick=()=>{$('rbf').value='';$('rbf').click()};
+$('rbf').onchange=()=>{const f=$('rbf').files[0];if(!f)return;const i=new Image();i.onload=()=>{file=f;orig=i;cur=null;$('rbgo').hidden=false;$('rbout').hidden=true;msg('Foto '+i.width+'×'+i.height+' siap. Pilih cara hapus.')};i.onerror=()=>msg('Foto tidak bisa dibuka.');i.src=URL.createObjectURL(f)};
+function source(){const full=document.querySelector('[name=rbs]:checked').value==='full',k=full?1:Math.min(1,1600/Math.max(orig.width,orig.height)),c=canvas(Math.round(orig.width*k),Math.round(orig.height*k));if(c.width*c.height>24e6)throw Error('Foto terlalu besar untuk HP. Pilih 1600 px.');c.getContext('2d').drawImage(orig,0,0,c.width,c.height);return c}
+async function ai(src,say_){say_('Memuat AI (pertama kali agak lama, butuh internet)...');aiLib=aiLib||await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm');
+const out=await(aiLib.removeBackground||aiLib.default)(await toBlob(src),{model:'isnet_fp16',output:{format:'image/png'},progress:(k,a,b)=>{say_(k.startsWith('fetch')?'Mengunduh AI '+Math.round(a/b*100)+'%':'Menghapus latar...')}});
+const bm=await createImageBitmap(out),c=canvas(src.width,src.height);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return c}
+let busy=false;$('rba').onclick=async()=>{if(busy)return;busy=true;try{const s=source();show_(s,await ai(s,msg))}catch(e){msg('AI gagal: '+e.message+'. Coba Editor manual.')}busy=false};
+$('rbe').onclick=()=>{try{editor(source())}catch(e){msg(e.message)}};
+function show_(before,after){cur=after;$('rbout').hidden=false;$('rb0').src=before.toDataURL('image/jpeg',.92);$('rb1').src=after.toDataURL();msg('Selesai. Geser untuk membandingkan.');$('rbout').scrollIntoView({behavior:'smooth'})}
+let fill='';const paint=c=>{fill=c;$('rbw').style.setProperty('--fill',c||'transparent');$('rbw').classList.toggle('chk',!c)};
+for(const[n,c]of[['Transparan',''],['Putih','#ffffff'],['Hitam','#000000'],['Chroma hijau','#00ff00']])$('rbc').append(B(n,()=>paint(c)));
+$('rbc').append(E('input',{type:'color',value:'#ff3366',oninput:e=>paint(e.target.value),ariaLabel:'Warna lain'}));paint('');
+const cmp=()=>$('rb1').parentNode.style.clipPath='inset(0 0 0 '+$('rbx').value+'%)',before=()=>$('rb0').style.clipPath='inset(0 '+(100-$('rbx').value)+'% 0 0)';
+$('rbx').oninput=()=>{cmp();before()};$('rbx').oninput();$('rbz').oninput=()=>$('rbw').style.width=$('rbz').value*100+'%';
+$('rbd').onclick=async()=>{const c=canvas(cur.width,cur.height),x=c.getContext('2d');if(fill){x.fillStyle=fill;x.fillRect(0,0,c.width,c.height)}x.drawImage(cur,0,0);const a=E('a',{href:URL.createObjectURL(await toBlob(c)),download:'savekit-tanpa-bg.png'});a.click()};
+// ---------- editor penghapus ----------
+function editor(src){const W=src.width,H=src.height,work=canvas(W,H),x=work.getContext('2d',{willReadFrequently:true});x.drawImage(cur&&cur.width===W&&cur.height===H?cur:src,0,0);
+const px=src.getContext('2d').getImageData(0,0,W,H).data,max=Math.max(3,Math.min(20,Math.floor(2e8/(W*H*4))));let undo=[],redo=[],tool='erase',z=1,tx=0,ty=0,last,lasso,pts=new Map(),pinch,working=false;
+const snap=()=>x.getImageData(0,0,W,H),push=()=>{undo.push(snap());if(undo.length>max)undo.shift();redo=[]},step=(a,b)=>{if(!a.length||working)return;b.push(snap());x.putImageData(a.pop(),0,0)};
+const ring=E('i',{className:'ring'}),stage=E('div',{className:'stage ed'},work,ring),info=E('small',{className:'info'}),view=()=>work.style.transform=`translate(${tx}px,${ty}px) scale(${z})`;
+const range=(t,min,mx,val)=>{const i=E('input',{type:'range',min,max:mx,value:val});return[E('label',{},t,i),i]};
+const[l1,size]=range('Ukuran kuas',5,120,35),[l2,off]=range('Jarak kursor',0,120,60),[l3,tol]=range('Toleransi warna',5,120,30),[l4,soft]=range('Lembut tepi',0,100,20);
+const at=e=>{const r=work.getBoundingClientRect(),k=W/r.width,dy=tool==='move'||tool==='magic'?0:+off.value;return[(e.clientX-r.left)*k,(e.clientY-dy-r.top)*k,size.value/2*k]};
+function dab(px_,py,r){x.save();const g=x.createRadialGradient(px_,py,r*(1-soft.value/100),px_,py,r);g.addColorStop(0,'#000');g.addColorStop(1,soft.value>0?'#0000':'#000');
+if(tool==='erase'){x.globalCompositeOperation='destination-out';x.fillStyle=g;x.beginPath();x.arc(px_,py,r,0,7);x.fill()}else{x.beginPath();x.arc(px_,py,r,0,7);x.clip();x.clearRect(px_-r,py-r,r*2,r*2);x.drawImage(src,0,0)}x.restore()}
+const stroke=(a,b)=>{const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/(b[2]/4))||1;for(let i=1;i<=n;i++)dab(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n,b[2])};
+function magic(sx,sy){sx|=0;sy|=0;if(sx<0||sy<0||sx>=W||sy>=H)return;push();const d=snap(),a=d.data,seen=new Uint8Array(W*H),st=[sy*W+sx],o=(sy*W+sx)*4,t=(+tol.value)**2*3;
+while(st.length){const p=st.pop();if(seen[p])continue;seen[p]=1;const i=p*4;if((px[i]-px[o])**2+(px[i+1]-px[o+1])**2+(px[i+2]-px[o+2])**2>t)continue;a[i+3]=0;const c=p%W;if(c)st.push(p-1);if(c<W-1)st.push(p+1);if(p>=W)st.push(p-W);if(p<W*(H-1))st.push(p+W)}x.putImageData(d,0,0)}
+const cursor=e=>{const r=stage.getBoundingClientRect(),show=tool==='erase'||tool==='fix'||tool==='lasso';ring.hidden=!show;ring.style.cssText=`left:${e.clientX-r.left}px;top:${e.clientY-r.top-off.value}px;width:${size.value}px;height:${size.value}px`};
+stage.onpointerdown=e=>{if(working)return;stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,e);if(pts.size===2){if(last&&undo.length)x.putImageData(undo.pop(),0,0);last=lasso=null;pinch=null;return}
+const p=at(e);cursor(e);if(tool==='magic')magic(p[0],p[1]);else if(tool==='erase'||tool==='fix'){push();last=p;stroke(p,p)}else if(tool==='lasso'){push();lasso=[p];last=p}};
+stage.onpointermove=e=>{if(!pts.has(e.pointerId))return;const old=pts.get(e.pointerId);pts.set(e.pointerId,e);
+if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),cx=(a.clientX+b.clientX)/2,cy=(a.clientY+b.clientY)/2;if(pinch){z=Math.max(.5,Math.min(12,z*d/pinch[0]));tx+=cx-pinch[1];ty+=cy-pinch[2];view()}pinch=[d,cx,cy];return}
+cursor(e);if(tool==='move'){tx+=e.clientX-old.clientX;ty+=e.clientY-old.clientY;return view()}if(!last)return;const p=at(e);if(lasso){lasso.push(p);x.save();x.strokeStyle='#ff2d75';x.lineWidth=p[2]/8;x.beginPath();x.moveTo(last[0],last[1]);x.lineTo(p[0],p[1]);x.stroke();x.restore()}else stroke(last,p);last=p};
+stage.onpointerup=stage.onpointercancel=e=>{pts.delete(e.pointerId);pinch=null;ring.hidden=true;if(lasso&&lasso.length>2){x.putImageData(undo.at(-1),0,0);x.save();x.globalCompositeOperation='destination-in';x.beginPath();lasso.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.fill();x.restore()}last=lasso=null};
+const hints={move:'Geser foto. Cubit dua jari untuk zoom.',erase:'Usap bagian yang mau dihapus.',fix:'Usap untuk memunculkan lagi.',magic:'Tap warna latar yang mau dihapus.',lasso:'Lingkari bagian yang mau disimpan.'},tb=E('div',{className:'tools'});
+const pick=t=>{tool=t;info.textContent=hints[t];l1.hidden=l2.hidden=t==='move'||t==='magic';l3.hidden=t!=='magic';l4.hidden=t!=='erase';for(const b of tb.children)b.classList.toggle('on',b.dataset.t===t)};
+for(const[t,n]of[['auto','✨ Auto AI'],['magic','🪄 Ajaib'],['erase','⌫ Manual'],['fix','🖌 Pulihkan'],['lasso','➰ Ambil'],['move','✋ Geser']]){const b=B(n,async()=>{if(working)return;if(t!=='auto')return pick(t);working=true;try{const r=await ai(src,s=>info.textContent=s);push();x.clearRect(0,0,W,H);x.drawImage(r,0,0);info.textContent='Selesai. Rapikan kalau perlu.'}catch(e){info.textContent='AI gagal: '+e.message}working=false});b.dataset.t=t;tb.append(b)}
+const close=()=>m.remove(),m=modal('Penghapus','Ekspor',()=>{if(working)return;close();show_(src,work);work.removeAttribute('style')},close);
+m.append(E('div',{className:'bar2'},B('↶',()=>step(undo,redo)),B('↷',()=>step(redo,undo)),B('Pas layar',()=>{z=1;tx=ty=0;view()})),stage,info,E('div',{className:'ctl'},l1,l2,l3,l4),tb);ring.hidden=true;pick('erase')}
+// ---------- deskripsi singkat ----------
+const info_={t1:['Simpan video, foto, dan MP3 TikTok.','layanan TikWM'],t3:['Cek tujuan asli shortlink.','dibaca lewat server'],t4:['Tulis nick FF di foto atau video.','teks ditempel; video diproses server atau HP'],t5:['Beli AM Premium resmi.','diaktifkan manual oleh admin'],t6:['Perbesar dan pertajam foto.','penajaman di HP, bukan AI'],t7:['Temukan link preset.','membaca deskripsi, komentar, dan bio'],t2:['Siapkan video sebelum upload. Butuh key, 3x sehari.','encode ulang di server atau HP'],t8:['Hapus latar foto, lalu rapikan.','AI (ISNet) di HP']};
+for(const[id,[a,b]]of Object.entries(info_)){const h=document.querySelector('#'+id+' h2');if(!h)continue;const n=h.nextElementSibling;if((id==='t6'||id==='t7')&&n?.tagName==='P')n.remove();h.after(E('p',{className:'sub'},a,E('small',{textContent:'Metode: '+b})))}
+document.querySelectorAll('section .box>h3').forEach(h=>{if(h.textContent==='Cara pakai'&&h.previousElementSibling?.tagName==='P')h.previousElementSibling.remove()})})();
+</script>
